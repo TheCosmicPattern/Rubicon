@@ -6,7 +6,7 @@ A reading returns part of what it reads. The part it leaves out is not a mistake
 python3 verify_rubicon.py
 ```
 
-One file, standard library only. It asserts 31 statements, most of them followed by the nearest case in which it is false, and exits non-zero if any breaks.
+One file, standard library only. It asserts 32 statements and exits non-zero if any breaks. Seven of them are twins: the nearest case in which the statement before is false, which has to fail.
 
 ## What this repository is
 
@@ -37,6 +37,7 @@ This version keeps them apart. Everything of the first kind is computed here and
 | 168 symmetries | counted among the 5040 reorderings | A5 |
 | 7 lines of three | any two positions on exactly one | A12 |
 | a closed surface of 14 triangles | on the same seven points, with no radius in it | A13 |
+| two planes in that surface | its 14 triangles are two sevens, each by itself a plane of seven lines | A13-planes |
 
 The two rows in the middle are the subject. One flipped position is always put back, so a reader of the checks never learns it happened. Two flipped positions are always put back *wrongly*, onto a neighbouring word, and the checks report success. What the checks cannot see is exactly what lies outside one flip: the remainder of that reading. Calling it error names the reader's limit and not the thing read.
 
@@ -68,13 +69,13 @@ The published version already took the first step: its appendix freezes a decisi
 
 | | |
 | :--- | :--- |
-| [`verify_rubicon.py`](verify_rubicon.py) | every statement above, asserted with its twin |
+| [`verify_rubicon.py`](verify_rubicon.py) | every statement above, asserted; a twin wherever a nearest false case exists |
 | [`CHANGES.md`](CHANGES.md) | the first version, statement by statement: kept, corrected, bounded, open, withdrawn |
 | [`CHECKED.md`](CHECKED.md) | what was run, what was worked by hand, what was quoted and not checked |
 | [`isw_prediction.py`](isw_prediction.py) | the prediction of 18 March 2026, as registered |
 
 ## Licence and how this was made
 
-Public domain ([Unlicense](LICENSE)), as the first version was.
+Public domain ([Unlicense](LICENSE)), as the first repository was.
 
 The observation and the first version are the author's. This version's code and pages were written with an AI coding assistant under the author's direction and checked by running and by hand as recorded in `CHECKED.md`; the author is solely responsible for the content.

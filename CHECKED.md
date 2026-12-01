@@ -9,13 +9,13 @@ Checked on `2026-12-01`, Python 3.9.6. Each line is a claim, the command that pr
 | claim | command | beyond the command |
 | :--- | :--- | :--- |
 | The sixteen words printed on the front page are the words that pass the three checks | `python3 verify_rubicon.py` [A0, A1] | The check matrix was compared, row by row, with the one printed on page 4 of the first version and with the one in its script: the same three rows. |
-| At least 3 apart; 16 groups of 8; one flip returns, two never do | the same [A2, A3, A4] | `16 × 8 = 128`. `16 × 7 = 112` single flips. `16 × 21 = 336` double flips. A double flip cannot return because two words 3 apart leave a word 2 from one of them 1 from another. |
+| At least 3 apart; 16 groups of 8; one flip returns, two never do | the same [A2, A3, A4] | `16 × 8 = 128`. `16 × 7 = 112` single flips. `16 × 21 = 336` double flips. A word two flips from a code word is not within one flip of it, so the one code word it is within one flip of (A3) is a different one. |
 | 168 symmetries | the same [A5] | Counted by trying all 5040 orderings. The first version's script printed this number as text. |
 | Not its own dual; the length-8 code is | the same [A7] | The dual of a code with 16 words of length 7 has `2^(7−4) = 8` words, so it cannot be the code. |
 | 192 holds for any three independent checks | the same [A8] | Each check fails on exactly half of the 128 words: `3 × 64 = 192`. |
 | The zero directions are not the code | the same [A9] | `1111111` is in the code (its weight is 7, and each check reads 4 positions, an even number); as ordinary numbers each row of the matrix sums to 4, not 0. |
 | Every position can be moved to every other | the same [A10] | Follows from the group acting on the seven points of the plane of lines; computed, not argued. |
-| 7 lines; a closed surface of 14 triangles | the same [A12, A13] | The 14 triangles are `{i, i+1, i+3}` and `{i, i+2, i+3}` modulo 7. `7 − 21 + 14 = 0`. That the surface is a torus is Heawood's classical result, quoted. |
+| 7 lines; a closed surface of 14 triangles, which are two planes | the same [A12, A13, A13-planes] | The 14 triangles are `{i, i+1, i+3}` and `{i, i+2, i+3}` modulo 7. `7 − 21 + 14 = 0`. Each seven is a plane because its differences 1, 2, 3 and their negatives cover every nonzero residue once. That the surface is a torus is Heawood's classical result, quoted. |
 | The length-7 code inside the length-15 code | the same [A14] | The seven positions whose top check does not read them are the columns 1 to 7; on them the other three checks are the length-7 checks. `2^(15−3) = 4096`. |
 
 ## The measurements
@@ -24,8 +24,8 @@ Checked on `2026-12-01`, Python 3.9.6. Each line is a claim, the command that pr
 | :--- | :--- | :--- |
 | The nineteen rows, as the first version assigned them | the same [B1] | The 19 rows were transcribed from the first version's script and compared with its paper's appendix, which prints the same values. The measured values themselves were **not** checked against their sources. |
 | The W to Z row was scored as exact | the same [B1-fix] | Read in the script: the branch for that row tests for the text `W/Z` in a field that does not contain it, and falls through to returning the measured value. `7/8 = 0.875`; `(0.8814 − 0.875)/0.8814 = 0.73%`. |
-| Every assignment is the menu's best fit | the same [B2] | The menu is the first version's own: its six bases and whole exponents from −80 to 80, as in its appendix. |
-| Meaningless numbers and the menu; the screening probabilities | the same [B3, B4] | Seeded, so the figures repeat exactly. The meaningless numbers are drawn evenly in logarithm between `1e-10` and `200`, the range the nineteen rows span. A different range changes the figures; the conclusion (fixed beforehand: not chance; best 17 of 30: about one in four) was the same in the earlier audit, which drew them differently. |
+| Every assignment is the menu's best fit | the same [B2] | The menu is the first version's own, as the earlier copy's appendix lists it: its six bases and whole exponents from −80 to 80 (a negative exponent is the inverted base). |
+| Meaningless numbers and the menu; the screening probabilities | the same [B3, B4] | Seeded, so the figures repeat exactly. The meaningless numbers are drawn evenly in logarithm between `1e-10` and `200`, the range the nineteen rows span. A different range changes the figures; the earlier audit reports the same conclusion with nearly the same figures (0.06, 0.26 and 0.75 for 25, 30 and 40); its program was not read here. |
 | The eleventh root of the mass step | the same [B5] | `0.033 ± 0.010` is the published value the first version cites. `0.023^(1/11) = 0.7097`, `0.043^(1/11) = 0.7512`. |
 | The five cross-correlations | the same [B7] | The five amplitudes and errors are the ones the first version's own script carried as its measured values. They were **not** remeasured: that needs about 50 GB of survey data. `0.207² + 0.040² + 0.121² + 0.046² + 0.025² = 0.062`. |
 
@@ -37,6 +37,6 @@ Checked on `2026-12-01`, Python 3.9.6. Each line is a claim, the command that pr
 
 ## Not checked
 
-- Whether the first version's rule for assigning a base and an exponent to an instrument can be written as a procedure. That is the open work.
+- Whether the decision tree frozen in the deposited copy reproduces the nineteen exponents when it is applied from each instrument's documentation alone. That is the open work.
 - How many quantities were looked at before the nineteen were kept. No record of it was found.
 - The prediction itself against better data.

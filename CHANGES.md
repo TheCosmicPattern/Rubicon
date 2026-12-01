@@ -5,13 +5,13 @@ Python scripts and a three-line note about data. It exists in two public
 copies: the one deposited on Zenodo (the record's fifth version, 20 pages) and
 an earlier 25-page copy in the first repository. Both were read whole. Where
 they differ, this page answers the deposited one and says so. "The first
-version" below means the published paper in either copy. This page goes
-through what it said, statement by statement, and records what became of each: **kept**,
-**corrected**, **bounded** (true, and smaller than it was presented), **open**
-(a legitimate claim whose missing step is named), or **withdrawn**. Nothing it
-said is dropped without a line here. Tags in brackets are the statements of
-`verify_rubicon.py` that assert the line and the nearest case in which it is
-false.
+version" below means the published paper in either copy.
+
+This page goes through what it said, statement by statement, and records what
+became of each: **kept**, **corrected**, **bounded** (true, and smaller than it
+was presented), **open** (a legitimate claim whose missing step is named), or
+**withdrawn**. Nothing it said is dropped without a line here. Tags in brackets
+are the statements of `verify_rubicon.py` that assert the line.
 
 Page numbers are those of the deposited copy; the earlier copy differs by at most a page.
 
@@ -21,7 +21,7 @@ Page numbers are those of the deposited copy; the earlier copy differs by at mos
 | :--- | :--- | :--- |
 | Of the 128 seven-bit words, 16 pass all three checks and 112 do not; 8 words sit around each of the 16. | **Kept.** [A1, A3] | Exact count. This is the binary Hamming code of length 7 (Hamming, 1950). |
 | Any two of the 16 differ in at least 3 places; the sum of two is another. | **Kept.** [A2] | Exact. |
-| A single flipped bit always returns home (112 of 112); two flipped bits always land on the wrong word (336 of 336). | **Kept.** [A4, A4-twin] | Exact. The second half is the limit of the code, and the paper's best sentence about it stands: what one reading calls an error is what that reading leaves out. |
+| A single flipped bit always returns home (112 of 112); two flipped bits always land on the wrong word (336 of 336). | **Kept.** [A4, A4-twin] | Exact. The second half is the limit of the code: what the checks report as corrected has been moved to a neighbouring word. The paper's sentence about it is kept below. |
 | 168 reorderings of the seven positions preserve the structure. | **Kept, and now counted.** [A5] | The first version's script printed 168 as text. It is enumerated here: 168 of 5040. |
 | The seven positions fall on 7 lines of three; any two positions determine a third. | **Kept.** [A12] | These are the lines of the Fano plane (Fano, 1892). |
 | "Self-dual: 1, 0, 0, 7, 7, 0, 0, 1." | **Corrected.** [A6, A7, A7-repair] | The list of weights is right. The code is not its own dual: its dual has 8 words. The code that is its own dual is this one with an overall parity bit added, 16 words of length 8. |
@@ -29,7 +29,7 @@ Page numbers are those of the deposited copy; the earlier copy differs by at mos
 | The position read by all three checks is "when", the timelike direction. | **Bounded.** [A10] | Some symmetry of the code moves that position to each of the other six. The code does not single it out; the name is a labelling the author chose. The four identities among the labels (who + what = where, and the rest) are exact as sums of the columns they label. |
 | The length-15 code is the next threshold; its share of free positions is 11/15. | **Kept, and placed.** [A11] | 4/7 and 11/15 are the third and fourth terms of one family, (2^r − 1 − r)/(2^r − 1). The fifth is 26/31. |
 | "The 7-position reading is the 15-position reading with the top bit unread." | **Corrected.** [A14] | The length-7 code is obtained from the length-15 code by holding eight positions at zero. Leaving a check unread is a different operation and gives a different, larger set. |
-| The seven points sit on a torus: 7 − 21 + 14 = 0. | **Kept.** [A13] | Seven points with every pair joined and 14 triangular faces close into a surface with 7 − 21 + 14 = 0. No radii are needed for it. That it is a torus and not the other closed surface with that count is the classical result (Heawood, 1890), quoted and not computed here. |
+| The seven points sit on a torus: 7 − 21 + 14 = 0. | **Kept.** [A13] | Seven points with every pair joined and 14 triangular faces close into a surface with 7 − 21 + 14 = 0. No radii are needed for it. That it is a torus and not the other closed surface with that count is the classical result (Heawood, 1890), quoted and not computed here. Its 14 triangles are two sevens, and each seven is by itself a plane of seven lines. [A13-planes] |
 | An "inverted torus" with radii 13 and 3, a (1,3) knot, a "flange". | **Withdrawn.** | No construction of it is given. What the paper uses it for, an inward and an outward reading that are inverse to each other, needs no radius. |
 | Six "encounters" (Fano, Hamming, the octonions, Steane, Pauli exclusion, the supernova mass step) are the same object. | **Kept for the first four; open for the last two.** | The first four are documented identities of structure. For Pauli exclusion and the mass step no map into seven-bit words is given. |
 
@@ -54,7 +54,7 @@ Page numbers are those of the deposited copy; the earlier copy differs by at mos
 | "We call it error; the cosmos calls it remainder." | **Kept.** | It is the true thing the paper is about: a reading returns part of its source, and the part outside the reading is a remainder relative to that reading, not a mistake. |
 | Nineteen measurements each match a code ratio raised to a whole power, "no fitting", average offset 1.56%. | **Corrected and bounded.** [B1, B1-fix, B2] | The average is 1.60%: the script scored one row by returning the measured value. And every one of the seventeen power assignments is the best fit the whole menu offers, so "deduced" and "fitted" cannot be told apart from the rows. |
 | "p < 0.00001"; "9.3 sigma"; "more than 5 sigma" from five rows. | **Withdrawn as stated; the right question answered.** [B3, B4] | The deposited copy already steps back from this in its appendix: it names the nineteen its training set and says the figure "is not a predictive confidence interval" but "a measure of structural compression efficiency". Its first page and its abstract still print the figure as a result. Both published tests compared the rows with numbers of the wrong size, which no assignment could match. Asked properly: a number that means nothing is matched by the menu to within 3.8% half the time. Seventeen such numbers almost never average 1.7%, so if the seventeen quantities were fixed beforehand the match is not chance. If they are the best seventeen of 30 looked at, the chance is about one in four. The first version kept no record of how many were looked at. That record is what the claim needs. |
-| A rule f(measurement) → (threshold, side, direction, depth) fixes each assignment from the instrument alone. | **Open, and the right thing to build.** | The deposited copy states the rule as a frozen decision tree (its Appendix A): the threshold from whether the experiment's fit is simultaneous or sequential; the side from what is measured; the depth as transitions plus standardizations for a distance ladder, half the base parameters for a boundary fit, a dimension of the code for a constant. That is the right step. What it does not yet show is the tree applied: the paper itself calls five depths locked and fourteen "pending a blinded metrology audit", and exponents such as 73, 16, 12 and 10 follow from no stated branch. Applied row by row from each instrument's documentation, without the measured value, it becomes a test. |
+| A rule f(measurement) → (threshold, side, direction, depth) fixes each assignment from the instrument alone. | **Open, and the right thing to build.** | The deposited copy states the rule as a frozen decision tree (its Appendix A): the threshold from whether the experiment's fit is simultaneous or sequential; the side from what is measured; the depth as transitions plus standardizations for a distance ladder, half the base parameters for a boundary fit, a dimension of the code for a constant. That is the right step. What it does not yet show is the tree applied: the paper itself calls five depths locked and fourteen "pending a blinded metrology audit", and the reasons its script gives for exponents such as 73, 16, 12 and 10 are none of the tree's three branches. Applied row by row from each instrument's documentation, without the measured value, it becomes a test. |
 | The exponent 8 for the Hubble tension is "the foundational axiom". | **Kept as what it says it is.** | The deposited copy declares it a postulate and not a derived count. A postulate chosen after the number it reproduces is one fitted parameter; it is honest to call it one. |
 | The Hubble tension: 67.4 × (1 + (11/15)^8) = 73.04 against 73.0. | **Kept as arithmetic; open as meaning.** [B6] | The exponent 8 is that row's best fit. |
 | An "irrational base" 0.73336, agreeing between two measurements to 1.4 parts per million and 30 parts per million from 11/15. | **Withdrawn.** [B5] | Both inputs have two significant figures. Rounding alone moves the result by 2,755 parts per million. |

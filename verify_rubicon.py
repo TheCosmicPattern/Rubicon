@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Every statement of the first version of The Rubicon that can be computed, computed.
+"""Every statement of the published version of The Rubicon that can be computed, computed.
 
-The first version (25 pages, March 2026) made three kinds of statement about
+The published version (March 2026; "the first version" below, in either of
+its two public copies) made three kinds of statement about
 the binary Hamming code of length 7 and about nineteen published measurements:
 facts about the code, physical readings of those facts, and numerical matches
 between code ratios and measurements. This program asserts the first kind,
@@ -109,7 +110,7 @@ ok("A9", tuple(sum(row) for row in H) == (4, 4, 4),
    "CORRECTED: over ordinary numbers the all-ones word is not sent to zero by H (each row sums to 4), so the "
    "zero directions of H-transpose-times-H are not the code; the first version read them as the code")
 col3 = [i for i in range(7) if all(row[i] for row in H)][0]
-ok("A10", {p.index(col3) for p in autos} == set(range(7)) or {p[col3] for p in autos} == set(range(7)),
+ok("A10", {p.index(col3) for p in autos} == set(range(7)),
    "BOUNDED: the one position read by all three checks is moved to every one of the seven positions by some "
    "symmetry of the code, so nothing in the code singles it out; calling it 'when' is a labelling")
 ratios = [Fraction(2 ** r - 1 - r, 2 ** r - 1) for r in range(1, 6)]
@@ -121,11 +122,13 @@ cols = [tuple(row[i] for row in H) for i in range(7)]
 lines = {frozenset((i, j, cols.index(add(cols[i], cols[j])))) for i, j in combinations(range(7), 2)}
 ok("A12", len(lines) == 7 and all(sum(1 for l in lines if {i, j} <= l) == 1 for i, j in combinations(range(7), 2)),
    "the seven positions lie on 7 lines of three, and any two positions lie on exactly one line")
-ok("A12-twin", all(sum(1 for l in lines if i in l) == 3 for i in range(7)) and len(lines) != comb(7, 3),
-   "twin: only 7 of the 35 triples are lines; each position is on exactly 3")
+triples = [frozenset(t3) for t3 in combinations(range(7), 3)]
+ok("A12-twin", len(triples) == comb(7, 3) == 35 and sum(1 for t3 in triples if t3 not in lines) == 28,
+   "twin: the other 28 of the 35 triples are not lines")
 
-faces = [tuple(sorted(((i) % 7, (i + 1) % 7, (i + 3) % 7))) for i in range(7)] + \
-        [tuple(sorted(((i) % 7, (i + 2) % 7, (i + 3) % 7))) for i in range(7)]
+family_1 = [tuple(sorted((i, (i + 1) % 7, (i + 3) % 7))) for i in range(7)]
+family_2 = [tuple(sorted((i, (i + 2) % 7, (i + 3) % 7))) for i in range(7)]
+faces = family_1 + family_2
 edges = {frozenset(e) for f in faces for e in combinations(f, 2)}
 
 
@@ -147,14 +150,20 @@ ok("A13", len(set(faces)) == 14 and len(edges) == 21
    and 7 - 21 + 14 == 0,
    "seven points, all 21 pairs joined, 14 triangles, every edge on exactly two of them and the triangles round "
    "each point closing into one ring: a closed surface with 7 - 21 + 14 = 0, and no radius anywhere in it")
-ok("A13-twin", len({frozenset(f) for f in faces} | lines) > 14,
-   "twin: the 7 lines are not all among its 14 triangles; the surface and the plane of lines are two readings of the seven points")
+def a_plane(family):
+    return all(sum(1 for f in family if {i, j} <= set(f)) == 1 for i, j in combinations(range(7), 2))
+
+
+ok("A13-planes", a_plane(family_1) and a_plane(family_2),
+   "the 14 triangles are two sevens, and each seven is by itself a plane of lines: any two points on exactly one of its triangles")
+ok("A13-twin", not a_plane(faces),
+   "twin: the fourteen together are not a plane; every pair of points lies on two of them")
 
 H15 = [tuple((c >> b) & 1 for c in range(1, 16)) for b in range(4)]          # columns are 1..15 in binary; row 3 is the top bit
 low = [c for c in range(15) if not H15[3][c]]                               # the 7 positions whose top bit is 0
 held = {tuple(w[c] for c in low) for w in product((0, 1), repeat=7)
         if all(sum(H15[b][c] * w[k] for k, c in enumerate(low)) % 2 == 0 for b in range(4))}
-unread = 2 ** (15 - 3)
+unread = sum(1 for w in product((0, 1), repeat=15) if all(sum(H15[b][c] * w[c] for c in range(15)) % 2 == 0 for b in range(3)))
 ok("A14", len(held) == 16 and min(sum(w) for w in held if any(w)) == 3,
    "CORRECTED: holding at zero the eight positions of the length-15 code whose top check reads them leaves 16 words "
    "of length 7 with least weight 3: the length-7 code")
@@ -164,7 +173,7 @@ ok("A14-twin", unread == 4096,
 
 # --------------------------------------------------------------------------
 # B. The nineteen measurements, exactly as the first version assigned them.
-#    (name, measured, kind, base key, exponent)
+#    (name, measured value, base, exponent)
 # --------------------------------------------------------------------------
 BASES = {"R3_check": Fraction(3, 7), "R3_info": Fraction(4, 7), "R3_cross": Fraction(12, 49),
          "R4_check": Fraction(4, 15), "R4_info": Fraction(11, 15), "R4_cross": Fraction(44, 225)}
@@ -199,7 +208,7 @@ ok("B1", len(offs) == 19 and abs(avg - 1.60) < 0.01,
 ok("B1-fix", abs(off(7 / 8, 0.8814) - 0.73) < 0.01,
    "CORRECTED: the published script scored the W to Z row by returning the measured value itself (0.00%); "
    "7/8 against 0.8814 is 0.73% off, which is why the average is 1.60% and not the 1.56% printed")
-is_best = [best(m)[1:] == (k, n) or off(best(m)[0], m) >= off(float(BASES[k]) ** n, m) - 1e-12 for _, m, k, n in ROWS]
+is_best = [off(float(BASES[k]) ** n, m) <= off(best(m)[0], m) + 1e-12 for _, m, k, n in ROWS]
 ok("B2", all(is_best),
    "BOUNDED: every one of the seventeen power assignments is the closest value the whole menu offers "
    "(six bases, whole exponents from -80 to 80). The first version called them deduced, with no fitting; "
@@ -257,7 +266,7 @@ ok("B5", root_lo < 11 / 15 < root_hi and round_ppm > 2000,
 h0 = 67.4 * (1 + (11 / 15) ** 8)
 ok("B6", abs(h0 - 73.04) < 0.005,
    f"arithmetic kept: 67.4 x (1 + (11/15)^8) = {h0:.2f} against 73.0 measured. The exponent 8 is the menu's best fit "
-   "for that row (B2); the first version gives no rule that fixes it beforehand")
+   "for that row (B2); the deposited copy declares it a postulate, which is one fitted number honestly named")
 
 # The test the first version named as its falsification test.
 ISW = [(1.1521e-05, 5.5569e-05), (-2.8673e-06, 7.0982e-05), (-8.8624e-06, 7.3278e-05),
@@ -276,4 +285,4 @@ print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
 print("PASS  every statement holds and every twin fails as it should.")
-print("Kept: A1 to A6, A11 to A13, B3 (conditionally), B6 (arithmetic). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10, B2, B4, B5, B7.")
+print("Kept: A0 to A6, A11 to A13, B3 (conditionally), B6 (arithmetic). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10, B2, B4, B5, B7.")
