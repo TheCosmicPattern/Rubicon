@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Every statement of the first version of The Rubicon that can be computed, computed.
+
+The first version (25 pages, March 2026) made three kinds of statement about
+the binary Hamming code of length 7 and about nineteen published measurements:
+facts about the code, physical readings of those facts, and numerical matches
+between code ratios and measurements. This program asserts the first kind,
+each with the nearest case in which it is false (its twin), and recomputes
+the third kind with the question the first version did not ask: how well does
+the same recipe fit numbers that mean nothing?
+
+    python3 verify_rubicon.py
+
+Standard library only. Integers and exact fractions for everything about the
+code; floating point only where a measurement with an error bar is compared.
+"""
+from fractions import Fraction
+from itertools import combinations, permutations, product
+from math import comb, exp, log
+from random import Random
+
+FAILED = []
+
+
+def ok(tag, holds, what):
+    print(f"  {'ok    ' if holds else 'BROKEN'} [{tag}] {what}")
+    if not holds:
+        FAILED.append(tag)
+
+
+# --------------------------------------------------------------------------
+# A. The code. H is the check matrix printed in the first version; a word is
+#    in the code when all three checks are even.
+# --------------------------------------------------------------------------
+H = ((1, 1, 0, 1, 1, 0, 0), (1, 0, 1, 1, 0, 1, 0), (0, 1, 1, 1, 0, 0, 1))
+WORDS = list(product((0, 1), repeat=7))
+
+
+def syndrome(x, h=H):
+    return tuple(sum(a * b for a, b in zip(row, x)) % 2 for row in h)
+
+
+def dist(x, y):
+    return sum(a != b for a, b in zip(x, y))
+
+
+def add(x, y):
+    return tuple(a ^ b for a, b in zip(x, y))
+
+
+CODE = [x for x in WORDS if syndrome(x) == (0, 0, 0)]
+CODESET = set(CODE)
+print("A. The code")
+PRINTED = """0000000 0100101 1000110 1100011 0001111 0101010 1001001 1101100
+             0010011 0110110 1010101 1110000 0011100 0111001 1011010 1111111""".split()
+ok("A0", {tuple(int(ch) for ch in w) for w in PRINTED} == CODESET,
+   "the sixteen words printed on the front page are exactly the words that pass the three checks")
+ok("A0-twin", {tuple(int(ch) for ch in w) for w in PRINTED[:-1] + ["1111110"]} != CODESET,
+   "twin: with one position of one printed word changed, they are not")
+ok("A1", len(CODE) == 16 and len(WORDS) - len(CODE) == 112, "16 of the 128 seven-bit words pass all three checks; 112 do not")
+ok("A2", all(add(x, y) in CODESET for x in CODE for y in CODE)
+   and min(dist(x, y) for x, y in combinations(CODE, 2)) == 3,
+   "the sum of two code words is a code word, and two different code words differ in at least 3 places")
+ball = {c: [w for w in WORDS if dist(w, c) <= 1] for c in CODE}
+ok("A3", all(len(b) == 8 for b in ball.values()) and len({w for b in ball.values() for w in b}) == 128,
+   "every word is within one flip of exactly one code word: 16 groups of 8, nothing left over")
+
+
+def nearest(w):
+    return min(CODE, key=lambda c: dist(w, c))
+
+
+single = [(c, i) for c in CODE for i in range(7)]
+double = [(c, i, j) for c in CODE for i, j in combinations(range(7), 2)]
+
+
+def flip(c, *idx):
+    w = list(c)
+    for i in idx:
+        w[i] ^= 1
+    return tuple(w)
+
+
+ok("A4", len(single) == 112 and all(nearest(flip(c, i)) == c for c, i in single),
+   "one flipped bit is always put back: 112 of 112")
+ok("A4-twin", len(double) == 336 and all(nearest(flip(c, i, j)) != c for c, i, j in double),
+   "twin: two flipped bits are never put back; all 336 land on a different code word")
+
+autos = [p for p in permutations(range(7)) if all(tuple(c[p[i]] for i in range(7)) in CODESET for c in CODE)]
+ok("A5", len(autos) == 168, "168 of the 5040 reorderings of the seven positions map the code onto itself (counted, not quoted)")
+weights = [sum(1 for c in CODE if sum(c) == w) for w in range(8)]
+ok("A6", weights == [1, 0, 0, 7, 7, 0, 0, 1], "weights of the 16 code words: 1, 0, 0, 7, 7, 0, 0, 1")
+
+dual = [x for x in WORDS if all(sum(a * b for a, b in zip(x, c)) % 2 == 0 for c in CODE)]
+ext = [c + (sum(c) % 2,) for c in CODE]
+ext_dual = [x for x in product((0, 1), repeat=8) if all(sum(a * b for a, b in zip(x, c)) % 2 == 0 for c in ext)]
+ok("A7", len(dual) == 8 and set(dual) != CODESET,
+   "CORRECTED: the code is not its own dual, as the first version said; its dual has 8 words")
+ok("A7-repair", set(ext_dual) == set(ext) and min(sum(c) for c in ext if any(c)) == 4,
+   "what is its own dual is the code with one overall parity bit added: 16 words of length 8, least weight 4")
+
+total = sum(sum(syndrome(x)) for x in WORDS)
+other = ((1, 0, 0, 0, 0, 0, 0), (0, 1, 0, 0, 0, 0, 0), (0, 0, 1, 0, 0, 0, 0))     # three checks that read one bit each
+ok("A8", total == 192, "the checks that fail, summed over all 128 words: 192")
+ok("A8-twin", sum(sum(syndrome(x, other)) for x in WORDS) == 192,
+   "BOUNDED: twin: three checks that each read a single bit also give 192. It is a count that holds for any "
+   "three independent checks (each fails for half of all words), not a quantity this code conserves")
+ok("A9", tuple(sum(row) for row in H) == (4, 4, 4),
+   "CORRECTED: over ordinary numbers the all-ones word is not sent to zero by H (each row sums to 4), so the "
+   "zero directions of H-transpose-times-H are not the code; the first version read them as the code")
+col3 = [i for i in range(7) if all(row[i] for row in H)][0]
+ok("A10", {p.index(col3) for p in autos} == set(range(7)) or {p[col3] for p in autos} == set(range(7)),
+   "BOUNDED: the one position read by all three checks is moved to every one of the seven positions by some "
+   "symmetry of the code, so nothing in the code singles it out; calling it 'when' is a labelling")
+ratios = [Fraction(2 ** r - 1 - r, 2 ** r - 1) for r in range(1, 6)]
+ok("A11", ratios == [Fraction(0), Fraction(1, 3), Fraction(4, 7), Fraction(11, 15), Fraction(26, 31)],
+   "the share of free positions at 1 to 5 checks: 0, 1/3, 4/7, 11/15, 26/31; the first version's two 'bases' "
+   "4/7 and 11/15 are the third and fourth of one family")
+
+cols = [tuple(row[i] for row in H) for i in range(7)]
+lines = {frozenset((i, j, cols.index(add(cols[i], cols[j])))) for i, j in combinations(range(7), 2)}
+ok("A12", len(lines) == 7 and all(sum(1 for l in lines if {i, j} <= l) == 1 for i, j in combinations(range(7), 2)),
+   "the seven positions lie on 7 lines of three, and any two positions lie on exactly one line")
+ok("A12-twin", all(sum(1 for l in lines if i in l) == 3 for i in range(7)) and len(lines) != comb(7, 3),
+   "twin: only 7 of the 35 triples are lines; each position is on exactly 3")
+
+faces = [tuple(sorted(((i) % 7, (i + 1) % 7, (i + 3) % 7))) for i in range(7)] + \
+        [tuple(sorted(((i) % 7, (i + 2) % 7, (i + 3) % 7))) for i in range(7)]
+edges = {frozenset(e) for f in faces for e in combinations(f, 2)}
+
+
+def one_ring(v):
+    """The faces around v, followed edge to edge, close into a single ring."""
+    around = [set(f) - {v} for f in faces if v in f]
+    ring, at = [around[0]], next(iter(around[0]))
+    while True:
+        nxt = [a for a in around if at in a and a not in ring]
+        if not nxt:
+            break
+        ring.append(nxt[0])
+        at = next(iter(nxt[0] - {at}))
+    return len(ring) == len(around) == 6
+
+
+ok("A13", len(set(faces)) == 14 and len(edges) == 21
+   and all(sum(1 for f in faces if e <= set(f)) == 2 for e in edges) and all(one_ring(v) for v in range(7))
+   and 7 - 21 + 14 == 0,
+   "seven points, all 21 pairs joined, 14 triangles, every edge on exactly two of them and the triangles round "
+   "each point closing into one ring: a closed surface with 7 - 21 + 14 = 0, and no radius anywhere in it")
+ok("A13-twin", len({frozenset(f) for f in faces} | lines) > 14,
+   "twin: the 7 lines are not all among its 14 triangles; the surface and the plane of lines are two readings of the seven points")
+
+H15 = [tuple((c >> b) & 1 for c in range(1, 16)) for b in range(4)]          # columns are 1..15 in binary; row 3 is the top bit
+low = [c for c in range(15) if not H15[3][c]]                               # the 7 positions whose top bit is 0
+held = {tuple(w[c] for c in low) for w in product((0, 1), repeat=7)
+        if all(sum(H15[b][c] * w[k] for k, c in enumerate(low)) % 2 == 0 for b in range(4))}
+unread = 2 ** (15 - 3)
+ok("A14", len(held) == 16 and min(sum(w) for w in held if any(w)) == 3,
+   "CORRECTED: holding at zero the eight positions of the length-15 code whose top check reads them leaves 16 words "
+   "of length 7 with least weight 3: the length-7 code")
+ok("A14-twin", unread == 4096,
+   "twin: leaving the top check unread instead, as the first version put it, keeps every length-15 word that passes "
+   "the other three checks: 4096 words, a different and much larger set")
+
+# --------------------------------------------------------------------------
+# B. The nineteen measurements, exactly as the first version assigned them.
+#    (name, measured, kind, base key, exponent)
+# --------------------------------------------------------------------------
+BASES = {"R3_check": Fraction(3, 7), "R3_info": Fraction(4, 7), "R3_cross": Fraction(12, 49),
+         "R4_check": Fraction(4, 15), "R4_info": Fraction(11, 15), "R4_cross": Fraction(44, 225)}
+ROWS = [
+    ("mass step", 0.033, "R4_info", 11), ("H0 tension, fractional", 0.0831, "R4_info", 8),
+    ("H0 Planck uncertainty", 0.0074, "R4_cross", 3), ("H0 SH0ES uncertainty", 0.0142, "R3_check", 5),
+    ("strong coupling uncertainty", 0.0076, "R4_cross", 3), ("CMB temperature uncertainty", 2.09e-4, "R3_check", 10),
+    ("Earth g surface variation", 0.007, "R4_info", 16), ("fine structure 1/alpha", 137.036, "R4_cross", -3),
+    ("strong coupling", 0.1179, "R4_info", 7), ("matter density", 0.315, "R3_info", 2),
+    ("baryon to matter ratio", 0.157, "R4_info", 6), ("tau to muon mass ratio", 16.817, "R3_cross", -2),
+    ("weak mixing angle", 0.23122, "R3_cross", 1), ("G Birge ratio", 5.0, "R4_cross", -1),
+    ("top to Higgs mass ratio", 1.379, "R4_info", -1), ("muon g-2 uncertainty", 1.27e-7, "R4_check", 12),
+    ("alpha uncertainty", 1.5e-10, "R4_info", 73),
+]
+EXACT = [("G expansion factor", 2.5, Fraction(5, 2)), ("W to Z mass ratio", 0.8814, Fraction(7, 8))]
+MENU = sorted({(float(b) ** n, k, n) for k, b in BASES.items() for n in range(-80, 81) if n})
+
+
+def off(pred, meas):
+    return abs(pred - meas) / meas * 100
+
+
+def best(meas):
+    return min(MENU, key=lambda m: off(m[0], meas))
+
+
+print("\nB. The measurements")
+offs = [off(float(BASES[k]) ** n, m) for _, m, k, n in ROWS] + [off(float(p), m) for _, m, p in EXACT]
+avg = sum(offs) / len(offs)
+ok("B1", len(offs) == 19 and abs(avg - 1.60) < 0.01,
+   f"the nineteen assignments recomputed: average offset {avg:.2f}%")
+ok("B1-fix", abs(off(7 / 8, 0.8814) - 0.73) < 0.01,
+   "CORRECTED: the published script scored the W to Z row by returning the measured value itself (0.00%); "
+   "7/8 against 0.8814 is 0.73% off, which is why the average is 1.60% and not the 1.56% printed")
+is_best = [best(m)[1:] == (k, n) or off(best(m)[0], m) >= off(float(BASES[k]) ** n, m) - 1e-12 for _, m, k, n in ROWS]
+ok("B2", all(is_best),
+   "BOUNDED: every one of the seventeen power assignments is the closest value the whole menu offers "
+   "(six bases, whole exponents from -80 to 80). The first version called them deduced, with no fitting; "
+   "a deduced exponent and a best-fit exponent cannot be told apart from these rows")
+
+# The question not asked: the same menu against numbers that mean nothing.
+rng = Random(142857)
+lo, hi = log(1e-10), log(200.0)
+
+
+def meaningless():
+    return exp(rng.uniform(lo, hi))
+
+
+sample = []
+for _ in range(4000):
+    t = meaningless()
+    sample.append(off(best(t)[0], t))
+sample.sort()
+typical = sample[len(sample) // 2]
+power_avg = sum(offs[:17]) / 17
+trials, hits = 20000, 0
+for _ in range(trials):
+    pick = [sample[rng.randrange(len(sample))] for _ in range(17)]
+    hits += sum(pick) / 17 <= power_avg
+p_fixed = hits / trials
+ok("B3", 3.0 < typical < 5.0 and p_fixed < 0.001,
+   f"a number that means nothing, anywhere from 1e-10 to 200, is matched by the menu to within {typical:.2f}% "
+   f"half the time and to within {sample[int(len(sample) * 0.9)]:.2f}% nine times in ten; the seventeen rows average "
+   f"{power_avg:.2f}%. Seventeen meaningless numbers did that well in {hits} of {trials} trials. So IF the seventeen "
+   "quantities were fixed before anything was fitted, the match is not chance")
+
+
+def p_screened(k):
+    """Chance that the best 17 of k meaningless numbers average at least as well as the rows."""
+    h = 0
+    for _ in range(4000):
+        pick = sorted(sample[rng.randrange(len(sample))] for _ in range(k))[:17]
+        h += sum(pick) / 17 <= power_avg
+    return h / 4000
+
+
+p25, p30, p40 = p_screened(25), p_screened(30), p_screened(40)
+ok("B4", p_fixed < 0.01 < p30 < p40,
+   f"BOUNDED: the match is unlikely by chance only if the seventeen quantities were fixed before any fitting. "
+   f"If they are the best seventeen of 25, 30 or 40 quantities looked at, the chance is {p25:.2f}, {p30:.2f}, {p40:.2f}. "
+   "The first version keeps no record of how many were looked at, so its 'p < 0.00001' and '9.3 sigma' cannot be stated")
+
+root_lo, root_hi = 0.023 ** (1 / 11), 0.043 ** (1 / 11)
+round_ppm = (0.0335 ** (1 / 11) - 0.0325 ** (1 / 11)) / (11 / 15) * 1e6
+ok("B5", root_lo < 11 / 15 < root_hi and round_ppm > 2000,
+   f"BOUNDED: the 'irrational base 0.73336, 30 parts per million from 11/15' is the eleventh root of 0.033. "
+   f"That measurement is 0.033 plus or minus 0.010, whose eleventh roots run from {root_lo:.4f} to {root_hi:.4f}; "
+   f"rounding to two figures alone moves the root by {round_ppm:.0f} parts per million")
+h0 = 67.4 * (1 + (11 / 15) ** 8)
+ok("B6", abs(h0 - 73.04) < 0.005,
+   f"arithmetic kept: 67.4 x (1 + (11/15)^8) = {h0:.2f} against 73.0 measured. The exponent 8 is the menu's best fit "
+   "for that row (B2); the first version gives no rule that fixes it beforehand")
+
+# The test the first version named as its falsification test.
+ISW = [(1.1521e-05, 5.5569e-05), (-2.8673e-06, 7.0982e-05), (-8.8624e-06, 7.3278e-05),
+       (-3.0645e-06, 6.6477e-05), (-1.5830e-06, 6.3911e-05)]
+snr = [a / e for a, e in ISW]
+chi2_null = sum(s * s for s in snr)
+ok("B7", max(abs(s) for s in snr) < 0.25 and chi2_null < 0.1,
+   f"OUTCOME: the five measured cross-correlations are {', '.join(f'{s:+.2f}' for s in snr)} of their own errors; "
+   f"against no signal at all, chi-squared is {chi2_null:.3f} for five bins. The data neither confirm nor refute "
+   "the prediction registered on 18 March 2026 (an enhancement, positive in every bin)")
+ok("B7-twin", sum(1 for s in snr if s < 0) == 4,
+   "BOUNDED: twin: four of the five signs are negative, which the later 'sign flip at z = 0.5' reading was written "
+   "to match after the signs were seen (its own file states them); signs of values this far inside their errors carry no information")
+
+print()
+if FAILED:
+    raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
+print("PASS  every statement holds and every twin fails as it should.")
+print("Kept: A1 to A6, A11 to A13, B3 (conditionally), B6 (arithmetic). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10, B2, B4, B5, B7.")

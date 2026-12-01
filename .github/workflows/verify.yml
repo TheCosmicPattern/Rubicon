@@ -1,0 +1,32 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.x"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Every statement, each with the case it must fail on
+        run: python3 -I verify_rubicon.py
+      - name: The registered prediction still runs as registered
+        run: python3 -I isw_prediction.py
+      - name: No compiled file is tracked
+        run: |
+          set -e
+          bad=$(git ls-files | grep -E '(\.pyc|__pycache__)' || true)
+          if [ -n "$bad" ]; then echo "compiled files must not be tracked: $bad"; exit 1; fi
+          echo "clean"
