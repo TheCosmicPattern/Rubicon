@@ -20,6 +20,8 @@ Checked on `2026-12-01`, Python 3.9.6. Each line is a claim, the command that pr
 
 ## The measurements
 
+**HELD, 2026-12-01 (author's review).** B2 to B5 and B7-twin judge each row on its own and score it against numbers drawn as independent, in floating point. That leaves out the scene the rows share (the base 11/15 carries both the mass step, B5, and the H0 tension, B6; the two H0 uncertainties belong to that tension; matter density and the baryon ratio share Omega_m), and it rounds each row before relating it, so the differences carried into every later comparison are rounding, not structure. These lines are a record of what was run, not verdicts. The arithmetic of B1, B1-fix, B6 and the five measured values of B7 stands. The corrections come from the line's own corrected state, with the scene carried exactly, not from these figures.
+
 | claim | command | beyond the command |
 | :--- | :--- | :--- |
 | The nineteen rows, as the first version assigned them | the same [B1] | The 19 rows were transcribed from the first version's script and compared with its paper's appendix, which prints the same values. The measured values themselves were **not** checked against their sources. |

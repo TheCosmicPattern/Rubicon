@@ -49,6 +49,8 @@ Page numbers are those of the deposited copy; the earlier copy differs by at mos
 
 ## The measurements (pages 1, 3, 5 to 10)
 
+**HELD, 2026-12-01 (author's review).** B2 to B5 and B7-twin judge each row on its own and score it against numbers drawn as independent, in floating point. That leaves out the scene the rows share (the base 11/15 carries both the mass step, B5, and the H0 tension, B6; the two H0 uncertainties belong to that tension; matter density and the baryon ratio share Omega_m), and it rounds each row before relating it, so the differences carried into every later comparison are rounding, not structure. These lines are a record of what was run, not verdicts. The arithmetic of B1, B1-fix, B6 and the five measured values of B7 stands. The corrections come from the line's own corrected state, with the scene carried exactly, not from these figures.
+
 | the first version said | now | why |
 | :--- | :--- | :--- |
 | "We call it error; the cosmos calls it remainder." | **Kept.** | It is the true thing the paper is about: a reading returns part of its source, and the part outside the reading is a remainder relative to that reading, not a mistake. |

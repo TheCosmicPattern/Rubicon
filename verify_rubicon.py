@@ -201,6 +201,7 @@ def best(meas):
 
 
 print("\nB. The measurements")
+print("   " + "HELD, 2026-12-01 (author's review): B2 to B5 and B7-twin judge each row on its own and score it against numbers drawn as independent, in floating point. That leaves out the scene the rows share (the base 11/15 carries both the mass step, B5, and the H0 tension, B6; the two H0 uncertainties belong to that tension; matter density and the baryon ratio share Omega_m), and it rounds each row before relating it, so the differences carried into every later comparison are rounding, not structure. These lines are a record of what was run, not verdicts. The arithmetic of B1, B1-fix, B6 and the five measured values of B7 stands. The corrections come from the line's own corrected state, with the scene carried exactly, not from these figures.")
 offs = [off(float(BASES[k]) ** n, m) for _, m, k, n in ROWS] + [off(float(p), m) for _, m, p in EXACT]
 avg = sum(offs) / len(offs)
 ok("B1", len(offs) == 19 and abs(avg - 1.60) < 0.01,
@@ -285,4 +286,4 @@ print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
 print("PASS  every statement holds and every twin fails as it should.")
-print("Kept: A0 to A6, A11 to A13, B3 (conditionally), B6 (arithmetic). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10, B2, B4, B5, B7.")
+print("Kept: A0 to A6, A11 to A13, B1, B6 (arithmetic), B7 (the measured values). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10. Held, not verdicts (scene left out): B2 to B5, B7-twin.")
