@@ -1,6 +1,6 @@
 # What was checked, and how
 
-Checked on `2026-12-01`, Python 3.9.6. Each line is a claim, the command that produces it, and what was done beyond the command passing.
+Checked on `2026-12-05`, Python 3.9.6 (`python3 -I verify_rubicon.py` and `python3 -I isw_prediction.py`). Each line is a claim, the command that produces it, and what was done beyond the command passing.
 
 **Read whole.** The published version was read whole before anything here was written: all 25 pages of the copy in the first repository, its four scripts line by line, its licence and its three-line note, as a stranger gets them from the code host; and then the text of all 20 pages of the copy deposited on Zenodo (its figures were not looked at again), which changes what several lines here say. An earlier audit of the same paper, made in September 2026 and kept on a second branch of the first repository, was read after that; its counts for the argmin of the assignments, the screening probabilities, the rounding span and the null chi-squared were recomputed here independently and agree.
 
@@ -30,6 +30,14 @@ Checked on `2026-12-01`, Python 3.9.6. Each line is a claim, the command that pr
 | Meaningless numbers and the menu; the screening probabilities | the same [B3, B4] | Seeded, so the figures repeat exactly. The meaningless numbers are drawn evenly in logarithm between `1e-10` and `200`, the range the nineteen rows span. A different range changes the figures; the earlier audit reports the same conclusion with nearly the same figures (0.06, 0.26 and 0.75 for 25, 30 and 40); its program was not read here. |
 | The eleventh root of the mass step | the same [B5] | `0.033 ± 0.010` is the published value the first version cites. `0.023^(1/11) = 0.7097`, `0.043^(1/11) = 0.7512`. |
 | The five cross-correlations | the same [B7] | The five amplitudes and errors are the ones the first version's own script carried as its measured values. They were **not** remeasured: that needs about 50 GB of survey data. `0.207² + 0.040² + 0.121² + 0.046² + 0.025² = 0.062`. |
+
+## Post-March synthesis (exact integer arithmetic)
+
+| claim | command | beyond the command |
+| :--- | :--- | :--- |
+| XOR-conservative syndrome routing (`RX_EDGE_OUT`) | `python3 -I verify_rubicon.py` [C1, C1-twin] | Verified across 43 sample 7-word bodies under canonical routing and 3 control orientation bijections; twin flips 1 bit in channel 0 and breaks conservation. |
+| Split-exact `[8,4,4]` cleave (`FOR / AFT / UN`) | the same [C2, C2-twin] | Exhaustive over all 256 8-bit words: `q(AFT) == FOR`, `AFT ^ UN == x`, `UN` in the extended code; exact distance partition `16 + 128 + 112 = 256`; twin `0x6f` sits at distance 2 from 4 tied codewords. |
+| Carrier-bias separation | the same [C3, C3-twin] | Bit 0 (`1`) and bit 6 (`64`) are both Hamming distance 1 from `0` while differing by a factor of 64 as ordered integers. |
 
 ## Quoted, not checked here
 

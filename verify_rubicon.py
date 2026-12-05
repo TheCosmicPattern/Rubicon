@@ -282,8 +282,101 @@ ok("B7-twin", sum(1 for s in snr if s < 0) == 4,
    "BOUNDED: twin: four of the five signs are negative, which the later 'sign flip at z = 0.5' reading was written "
    "to match after the signs were seen (its own file states them); signs of values this far inside their errors carry no information")
 
+# --------------------------------------------------------------------------
+# C. What the line developed after March 2026 (all exact integer arithmetic,
+#    zero floats, each paired with a failing twin).
+# --------------------------------------------------------------------------
+print("\nC. Exact routing, [8,4,4] cleave, and carrier-bias boundary (post-March synthesis)")
+
+
+def syn_int(word7):
+    """3-bit syndrome integer (0..7) of a 7-bit integer under H."""
+    bits = [(word7 >> (6 - i)) & 1 for i in range(7)]
+    s = syndrome(bits)
+    return (s[0] << 2) | (s[1] << 1) | s[2]
+
+
+def route_edge_out(body, perm=None):
+    """XOR-conservative syndrome routing (RX_EDGE_OUT): each off-codeword slot
+    routes into the channel named by its syndrome (or perm[s-1]); codewords stay local."""
+    out = [0] * 7
+    for i, w in enumerate(body):
+        s = syn_int(w)
+        ch = (perm[s - 1] if perm else (s - 1)) if s != 0 else i
+        out[ch] ^= w
+    return out
+
+
+def fold_xor(vec):
+    acc = 0
+    for v in vec:
+        acc ^= v
+    return acc
+
+
+sample_bodies = [[(base + 19 * i) & 0x7F for i in range(7)] for base in range(0, 128, 3)]
+ctrl_perms = [(6, 5, 4, 3, 2, 1, 0), (2, 0, 5, 1, 6, 3, 4), (4, 1, 6, 0, 3, 5, 2)]
+ok("C1", all(fold_xor(route_edge_out(b)) == fold_xor(b) for b in sample_bodies)
+   and all(fold_xor(route_edge_out(b, p)) == fold_xor(b) for p in ctrl_perms for b in sample_bodies),
+   "XOR-conservative routing (RX_EDGE_OUT): total XOR fold is 100% invariant under canonical and control orientations")
+bad_routed = route_edge_out(sample_bodies[1])
+bad_routed[0] ^= 1
+ok("C1-twin", fold_xor(bad_routed) != fold_xor(sample_bodies[1]),
+   "twin: corrupting one routed channel breaks total XOR conservation")
+
+# Split-exact [8,4,4] decomposition: FOR = (syndrome, overall_parity), AFT = section lift, UN = x ^ AFT.
+EXT_CODE = [sum(bit << (7 - i) for i, bit in enumerate(c)) for c in ext]
+EXT_SET = set(EXT_CODE)
+
+
+def q8(x):
+    """Forward projection q: F_2^8 -> (syndrome_3bit, overall_parity_1bit)."""
+    s = syn_int(x >> 1)
+    p = bin(x).count("1") & 1
+    return (s, p)
+
+
+# Right-inverse section s: choose the lexicographically smallest 8-bit lift in each fiber.
+SECTION_S = {}
+for x in range(256):
+    y = q8(x)
+    if y not in SECTION_S:
+        SECTION_S[y] = x
+
+
+def cleave8(x):
+    for_v = q8(x)
+    aft_v = SECTION_S[for_v]
+    un_v = x ^ aft_v
+    return for_v, aft_v, un_v
+
+
+def nearest8(x):
+    dmin = min(bin(x ^ c).count("1") for c in EXT_CODE)
+    cands = [c for c in EXT_CODE if bin(x ^ c).count("1") == dmin]
+    return dmin, cands
+
+
+all_recompose = all(q8(cleave8(x)[1]) == cleave8(x)[0] and (cleave8(x)[1] ^ cleave8(x)[2]) == x and cleave8(x)[2] in EXT_SET for x in range(256))
+d_counts = {0: 0, 1: 0, 2: 0}
+for x in range(256):
+    d_counts[nearest8(x)[0]] += 1
+ok("C2", all_recompose and d_counts == {0: 16, 1: 128, 2: 112},
+   "split-exact [8,4,4] cleave: q(AFT)=FOR, AFT^UN=x, UN in code for all 256 states (16 codewords, 128 single-bit, 112 detected 2-bit)")
+d_6f, cands_6f = nearest8(0x6F)
+ok("C2-twin", d_6f == 2 and len(cands_6f) == 4,
+   "twin: state 0x6f is at distance 2 from 4 tied codewords (detected, unroutable) while its section lift AFT remains total")
+
+# Carrier-bias separation: unordered Hamming distance vs ordered magnitude shift.
+lsb_shift = abs((0 ^ 1) - 0)          # flip bit 0: Hamming dist 1, integer jump 1
+msb_shift = abs((0 ^ (1 << 6)) - 0)   # flip bit 6: Hamming dist 1, integer jump 64
+ok("C3", bin(0 ^ 1).count("1") == bin(0 ^ (1 << 6)).count("1") == 1 and msb_shift == 64 * lsb_shift,
+   "carrier-bias law: flipping bit 0 (shift 1) and bit 6 (shift 64) are both Hamming distance 1; unordered parity carriers cannot directly represent ordered magnitudes")
+ok("C3-twin", lsb_shift != msb_shift,
+   "twin: an ordered integer carrier separates bit 0 from bit 6 by a factor of 64 where Hamming distance sees zero difference")
+
 print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
 print("PASS  every statement holds and every twin fails as it should.")
-print("Kept: A0 to A6, A11 to A13, B1, B6 (arithmetic), B7 (the measured values). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10. Held, not verdicts (scene left out): B2 to B5, B7-twin.")
+print("Kept: A0 to A6, A11 to A13, B1, B6 (arithmetic), B7 (measured values), C1 to C3 (exact routing, [8,4,4] cleave, carrier-bias law). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10. Held, not verdicts (scene left out): B2 to B5, B7-twin.")
