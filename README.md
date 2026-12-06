@@ -95,6 +95,6 @@ Public domain ([Unlicense](LICENSE)), with defensive public prior-art disclosure
 
 The observation and the first version are the author's. This version's code and pages were written with an AI coding assistant under the author's direction and checked by running and by hand as recorded in [`CHECKED.md`](CHECKED.md); the author is solely responsible for the content.
 
-## Living Open-Source Engineering
+## Open-Source & Iterative
 
-*"The universe is open source now."* This is an iterative software and analytical-engineering project, not a frozen academic paper — continuously refined following the minimal packing relations until no findings remain. Anyone is welcome to use, fork, or adapt this work; please **reference back** and **feed findings, counterexamples, or improvements back in**.
+*"The universe is open source now."* This repository is maintained like living open-source software — iterated continuously in the open as new tests, proofs, and refinements turn up, rather than waiting for a final static paper. You are welcome to use, fork, or build on anything here; if you do, linking back and feeding findings, counterexamples, or improvements back in helps make the shared work better for everyone.
