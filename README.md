@@ -95,6 +95,6 @@ Public domain ([Unlicense](LICENSE)), with defensive public prior-art disclosure
 
 The observation and the first version are the author's. This version's code and pages were written with an AI coding assistant under the author's direction and checked by running and by hand as recorded in [`CHECKED.md`](CHECKED.md); the author is solely responsible for the content.
 
-## Open-Source & Iterative
+## Ongoing & Open
 
-*"The universe is open source now."* This repository is maintained like living open-source software — iterated continuously in the open as new tests, proofs, and refinements turn up, rather than waiting for a final static paper. You are welcome to use, fork, or build on anything here; if you do, linking back and feeding findings, counterexamples, or improvements back in helps make the shared work better for everyone.
+*"The universe is open source now."* Rubicon is kept open as a minimal, verifiable `[7,4,3]` / `[8,4,4]` core and a living record of its own horizons and errata, rather than a closed specification. If you stress-test the syndrome tables, find an edge case in the `-O` refusal gate, or want to sharpen the horizon/governance notes, please link back and feed your findings in.
