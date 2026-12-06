@@ -22,6 +22,17 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Every statement, each with the case it must fail on
         run: python3 -I verify_rubicon.py
+      - name: Assertion-refusal gate under -O and PYTHONOPTIMIZE
+        run: |
+          if python3 -O verify_rubicon.py; then
+            echo "ERROR: verify_rubicon.py must refuse to run under -O"
+            exit 1
+          fi
+          if PYTHONOPTIMIZE=1 python3 verify_rubicon.py; then
+            echo "ERROR: verify_rubicon.py must refuse to run under PYTHONOPTIMIZE=1"
+            exit 1
+          fi
+          echo "refusal gate passed"
       - name: The registered prediction still runs as registered
         run: python3 -I isw_prediction.py
       - name: No compiled file is tracked

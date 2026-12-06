@@ -88,3 +88,12 @@ this page takes further.
 | `isw_prediction.py` | the registered prediction; kept unchanged, as the record of what was predicted |
 | `run_isw_test_v10_signed.py`, which did not run | not carried; its five measured values are in `verify_rubicon.py` [B7] |
 | The paper's appendix, which printed a different version of the first script and repeated blocks of the third out of order | not carried |
+
+## Pillar-6 rebuild (December 2026: Horizon, Crossing & Governance)
+
+Without altering any March 2026 audit verdict above, the repository was expanded into a four-layer structure separating verified arithmetic, empirical context, conceptual framing, and ethical governance:
+
+- **Verifier hardening (`verify_rubicon.py`, `.github/workflows/verify.yml`, `CHECKED.md`):** Added an explicit `-O` / `PYTHONOPTIMIZE` refusal guard (verified in CI so stripped-assertion runs exit non-zero) and replaced internal shorthand with universal publication terminology (`projected image`, `section lift`, `retained kernel residual`) across all 38 assertions and failing twins.
+- **Horizon & bowled-evert lens (`HORIZON_AND_EVERSION.md`):** Separated Tier 1 exact arithmetic and `[7,4,3]` → `[8,4,4]` horizon geometry (`70 = 56 + 14` subset split, carry seam, fiber inversion), Tier 2 measured multi-station space-tracking reductions (with explicit provenance boundary noting that reduced heliosphere tables are not bundled here), and Tier 3 non-deductive conceptual framing.
+- **Ethics, non-misuse & public-commons artifacts (`ETHICAL_USE.md`, `NOTICE`, `ACCESSIBILITY.md`, `ACKNOWLEDGMENTS.md`):** Established the four-level epistemic separation keeping human values strictly outside the code, the `d <= 1` vs. `d >= 2` external-oversight governance boundary, five explicit misapplication refusals, future AI/crypto/commons concerns, Unlicense-aligned defensive public prior-art disclosure, accessibility commitments, and accountable lineage acknowledgments.
+- **Ecosystem routing (`README.md`):** Updated sibling links to `exact-residuals`, `kernels`, `prismatic-lens`, and `riemann-masullo`, while listing staged/forthcoming repositories (`relational-distinction`, `axioms`, `dossiers`) accurately without broken public links.

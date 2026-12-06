@@ -1,14 +1,23 @@
 # The Rubicon
 
-A reading returns part of what it reads. The part it leaves out is not a mistake of the reading; it is a remainder, and it has a shape. This repository holds the verified, simplified form of the Rubicon line: the `[7,4,3]` / `[8,4,4]` exact-code core, its XOR-conservative syndrome routing and split-exact decomposition, the carrier-bias boundary that separated its mathematics from its March 2026 physical-constant drafts, and pointers to the independent repositories where each matured branch now lives.
+A reading returns part of what it reads. The part it leaves out is not a mistake of the reading; it is a remainder, and it has a shape. Within the `TheCosmicPattern` ecosystem, this repository serves as **Pillar 6 — Horizon, Crossing & Governance**: the minimal verified `[7,4,3]` / `[8,4,4]` finite-code core, the three-tier horizon and bowled-evert lens, the four-level ethics and non-misuse charter, the full March 2026 errata record, and clean routing to sibling repositories.
 
 ```bash
-python3 verify_rubicon.py
+python3 -I verify_rubicon.py
 ```
 
-One file, standard library only. It asserts 38 statements (sections A, B, and C) and exits non-zero if any breaks. Every core claim is paired with a failing twin: the nearest case in which the statement is false, which must fail.
+One file, standard library only. It asserts 38 statements (Sections A, B, and C), refuses to execute under `-O` or `PYTHONOPTIMIZE` so assertion guards cannot be silently stripped, and exits non-zero if any statement breaks. Every core claim is paired with a failing twin: the nearest case in which the statement is false, which must fail.
 
-## What this repository is
+## Four-layer architecture (Pillar 6)
+
+| Layer | Files | Epistemic scope |
+| :--- | :--- | :--- |
+| **1. Minimal Verified Core** | [`verify_rubicon.py`](verify_rubicon.py), [`CHECKED.md`](CHECKED.md) | **Tier 1 (Exact arithmetic):** 38 verified statements and failing twins covering `[7,4,3]` / `[8,4,4]`, XOR-conservative syndrome routing, split-exact decomposition, carrier-bias separation, and `-O` / `PYTHONOPTIMIZE` refusal. |
+| **2. Horizon & Bowled-Evert Lens** | [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md) | **Tiers 1–3 separated:** exact carry/fiber/horizon geometry (Tier 1), measured multi-station space-tracking reductions (Tier 2), and non-deductive conceptual synthesis of extended-sphere vs. bowled-evert lensing (Tier 3). |
+| **3. Ethics, Non-Misuse & Commons Charter** | [`ETHICAL_USE.md`](ETHICAL_USE.md), [`NOTICE`](NOTICE), [`ACCESSIBILITY.md`](ACCESSIBILITY.md), [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md) | **Tier 4 (Human values & governance — strictly outside the code):** four-level epistemic separation, `d <= 1` vs. `d >= 2` external-oversight boundary, five explicit misapplications to refuse, future AI/crypto/commons concerns, defensive public prior art, accessibility, and lineage. |
+| **4. March 2026 Errata & Ecosystem Routing** | [`CHANGES.md`](CHANGES.md), [`isw_prediction.py`](isw_prediction.py) | Statement-by-statement record of the March 2026 paper (kept, corrected, bounded, open, withdrawn), the unchanged 18 March 2026 registered ISW prediction, and routing to matured sibling repositories. |
+
+## What this repository corrects
 
 The March 2026 pre-publication drafts of *The Rubicon* ([Zenodo concept](https://doi.org/10.5281/zenodo.19129769), 20 pages in deposited v5) mixed three distinct kinds of statement on one surface:
 
@@ -16,7 +25,7 @@ The March 2026 pre-publication drafts of *The Rubicon* ([Zenodo concept](https:/
 2. **Physical readings of those facts.** Calling a check count an action principle, a matrix a Laplacian, or bit positions spacetime coordinates without a declared map and inverse.
 3. **Numerical constant matches.** Matching nineteen published measurements to powers of code ratios (`4/7`, `11/15`, etc.) without carrying the shared scene or a frozen held-out test.
 
-Over the months following March 2026, the line separated these layers itself (the 9 March *Definitive* revision, June 2026 routing-conservation and audit boundaries, October 2026 relational-form proofs, and November–December 2026 exact-calculus repositories). This repository states what survived in exact arithmetic, corrects the March record honestly ([`CHANGES.md`](CHANGES.md)), and routes each matured branch to its own repository.
+Over the months following March 2026, the line separated these layers itself. This repository states what survived in exact arithmetic, documents the horizon and governance boundary without overclaiming mathematical proof of physics or ethics, corrects the March record honestly ([`CHANGES.md`](CHANGES.md)), and routes each matured branch to its own repository.
 
 ## What stands in exact arithmetic (`verify_rubicon.py`)
 
@@ -40,12 +49,12 @@ Over the months following March 2026, the line separated these layers itself (th
 | self-dual at length 8 | `[7,4,3]` has an 8-word dual; adding overall parity gives self-dual `[8,4,4]` | A7, A7-repair |
 | 7 lines, 14 triangles | Fano plane `PG(2,2)` and its two-plane 14-triangle closed surface (`7 − 21 + 14 = 0`) | A12, A13 |
 
-### 2. What the line developed after March 2026 (Section C)
+### 2. Post-March synthesis (Section C)
 
 | | what holds | tag |
 | :--- | :--- | :--- |
 | XOR-conservative routing (`RX_EDGE_OUT`) | routing each off-codeword slot to the channel named by its syndrome conserves the total XOR fold identically (`0%` loss) across canonical and control orientations | C1, C1-twin |
-| Split-exact `[8,4,4]` cleave (`FOR / AFT / UN`) | every 8-bit word decomposes as `x = AFT ^ UN` with `q(AFT) = FOR` and `UN` in the code (16 codewords, 128 single-bit, 112 detected 2-bit unroutable states such as `0x6f` tied across 4 codewords) | C2, C2-twin |
+| Split-exact `[8,4,4]` decomposition | every 8-bit word decomposes as `x = section_lift ^ retained_kernel_residual` with `q(section_lift) = projected_image` and `retained_kernel_residual` in the code (16 codewords, 128 single-bit, 112 detected 2-bit horizon states such as `0x6f` tied across 4 codewords) | C2, C2-twin |
 | Carrier-bias separation | flipping bit 0 (shift 1) and bit 6 (shift 64) are both Hamming distance 1; unordered parity carriers cannot directly represent ordered physical magnitudes without a declared map and inverse | C3, C3-twin |
 
 ## What was corrected and bounded from the March 2026 paper
@@ -59,22 +68,29 @@ Over the months following March 2026, the line separated these layers itself (th
 
 Rather than packing unrelated claims under one roof, each branch of the work now ships independently at its own mathematical footing under `TheCosmicPattern`:
 
-- **Exact four-face relation calculus & carrier-bias law:** [`relative-perspectives`](https://github.com/TheCosmicPattern/relative-perspectives) (PRCT: zero-dependency exact integer/rational calculus + Lean 4 kernel).
-- **Cyclotomic digit channels & `142857`:** [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens).
+- **Exact residual calculus & carrier-bias law:** [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) (zero-dependency exact integer/rational verification library and formal Lean 4 kernel).
 - **Single-header C99 BF16 kernels, exact dot products & SECDED:** [`kernels`](https://github.com/TheCosmicPattern/kernels).
-- **Exact arithmetic & standalone notes:** staged under `axioms`, `dossiers`, and `notes` (including the supernova host-mass Frisch–Waugh–Lovell methodology separated cleanly from any code theory).
+- **Cyclotomic digit channels & `142857`:** [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens).
+- **Riemann–Masullo analytical verification line:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo).
+- **Staged / forthcoming repositories:** `relational-distinction`, `axioms`, and `dossiers` (alongside standalone methodological notes, including Frisch–Waugh–Lovell supernova host-mass analysis kept strictly separate from finite-code claims).
 
 ## Files
 
-| | |
+| File | Purpose |
 | :--- | :--- |
-| [`verify_rubicon.py`](verify_rubicon.py) | 38 exact statements and failing twins covering Sections A, B, and C |
-| [`CHANGES.md`](CHANGES.md) | the March 2026 paper, statement by statement: kept, corrected, bounded, open, withdrawn |
-| [`CHECKED.md`](CHECKED.md) | what was run, what was verified by hand, and what remains open |
-| [`isw_prediction.py`](isw_prediction.py) | the prediction of 18 March 2026, unchanged as registered |
+| [`verify_rubicon.py`](verify_rubicon.py) | 38 exact statements and failing twins covering Sections A, B, and C, with `-O` / `PYTHONOPTIMIZE` refusal guard |
+| [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md) | Three-tier separation of horizon geometry, measured multi-station tracking data, and bowled-evert conceptual framing |
+| [`ETHICAL_USE.md`](ETHICAL_USE.md) | Four-level epistemic separation, `d <= 1` vs. `d >= 2` governance boundary, five explicit refusals, and future concerns |
+| [`CHANGES.md`](CHANGES.md) | The March 2026 paper, statement by statement (kept, corrected, bounded, open, withdrawn), plus the Pillar-6 rebuild record |
+| [`CHECKED.md`](CHECKED.md) | Exact verification runs, refusal-gate checks, hand checks, and what remains open |
+| [`isw_prediction.py`](isw_prediction.py) | The prediction of 18 March 2026, unchanged as registered |
+| [`NOTICE`](NOTICE) | Defensive public prior-art disclosure (anti-monopolization notice aligned with The Unlicense) |
+| [`ACCESSIBILITY.md`](ACCESSIBILITY.md) | Plain-language, sensory/cognitive/economic access, and stdlib-only reproduction commitments |
+| [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md) | Accountable stewardship, mathematical lineage, and independent relational knowledge traditions |
+| [`LICENSE`](LICENSE) | Public domain dedication (The Unlicense) |
 
 ## Licence and how this was made
 
-Public domain ([Unlicense](LICENSE)), as the first repository was.
+Public domain ([Unlicense](LICENSE)), with defensive public prior-art disclosure in [`NOTICE`](NOTICE).
 
-The observation and the first version are the author's. This version's code and pages were written with an AI coding assistant under the author's direction and checked by running and by hand as recorded in `CHECKED.md`; the author is solely responsible for the content.
+The observation and the first version are the author's. This version's code and pages were written with an AI coding assistant under the author's direction and checked by running and by hand as recorded in [`CHECKED.md`](CHECKED.md); the author is solely responsible for the content.

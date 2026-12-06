@@ -1,6 +1,6 @@
 # What was checked, and how
 
-Checked on `2026-12-05`, Python 3.9.6 (`python3 -I verify_rubicon.py` and `python3 -I isw_prediction.py`). Each line is a claim, the command that produces it, and what was done beyond the command passing.
+Checked on `2026-12-06`, Python 3.9.6 (`python3 -I verify_rubicon.py`, `python3 -O verify_rubicon.py` refusal check, `PYTHONOPTIMIZE=1 python3 verify_rubicon.py` refusal check, and `python3 -I isw_prediction.py`). Each line is a claim, the command that produces it, and what was done beyond the command passing.
 
 **Read whole.** The published version was read whole before anything here was written: all 25 pages of the copy in the first repository, its four scripts line by line, its licence and its three-line note, as a stranger gets them from the code host; and then the text of all 20 pages of the copy deposited on Zenodo (its figures were not looked at again), which changes what several lines here say. An earlier audit of the same paper, made in September 2026 and kept on a second branch of the first repository, was read after that; its counts for the argmin of the assignments, the screening probabilities, the rounding span and the null chi-squared were recomputed here independently and agree.
 
@@ -35,8 +35,9 @@ Checked on `2026-12-05`, Python 3.9.6 (`python3 -I verify_rubicon.py` and `pytho
 
 | claim | command | beyond the command |
 | :--- | :--- | :--- |
+| Assertion-refusal guard under `-O` and `PYTHONOPTIMIZE` | `python3 -O verify_rubicon.py` and `PYTHONOPTIMIZE=1 python3 verify_rubicon.py` | Confirmed non-zero exit (`1`) with explicit refusal message on both invocations so stripped-assertion runs cannot masquerade as passes. |
 | XOR-conservative syndrome routing (`RX_EDGE_OUT`) | `python3 -I verify_rubicon.py` [C1, C1-twin] | Verified across 43 sample 7-word bodies under canonical routing and 3 control orientation bijections; twin flips 1 bit in channel 0 and breaks conservation. |
-| Split-exact `[8,4,4]` cleave (`FOR / AFT / UN`) | the same [C2, C2-twin] | Exhaustive over all 256 8-bit words: `q(AFT) == FOR`, `AFT ^ UN == x`, `UN` in the extended code; exact distance partition `16 + 128 + 112 = 256`; twin `0x6f` sits at distance 2 from 4 tied codewords. |
+| Split-exact `[8,4,4]` decomposition (projected image, section lift, retained kernel residual) | the same [C2, C2-twin] | Exhaustive over all 256 8-bit words: `q(section_lift) == projected_image`, `section_lift ^ retained_kernel_residual == x`, `retained_kernel_residual` in the extended code; exact distance partition `16 + 128 + 112 = 256`; twin `0x6f` sits at distance 2 from 4 tied codewords (detected horizon, unroutable). |
 | Carrier-bias separation | the same [C3, C3-twin] | Bit 0 (`1`) and bit 6 (`64`) are both Hamming distance 1 from `0` while differing by a factor of 64 as ordered integers. |
 
 ## Quoted, not checked here

@@ -1,0 +1,114 @@
+# Horizon, Crossing, and Bowled Eversion
+
+This document separates three kinds of material that earlier drafts mixed together:
+
+- **Tier 1 — Exact arithmetic and finite-code geometry**, verified directly in [`verify_rubicon.py`](verify_rubicon.py) using standard-library integer and rational arithmetic.
+- **Tier 2 — Measured multi-station and tracking reductions**, cited from published space-mission reductions and documented corpus tables without claiming they are derived from finite codes.
+- **Tier 3 — Conceptual synthesis**, explicitly marked as non-deductive interpretive framing rather than a mathematical theorem or physical law.
+
+Nothing in Tier 1 proves Tier 2 or Tier 3. The separation is intentional: exact discrete geometry supplies a clear diagnostic vocabulary for horizons, aliasing, and retained remainders without overclaiming physical or institutional deduction.
+
+---
+
+## Tier 1 — Exact Arithmetic and Code Geometry
+
+Every finite-code claim below carries its verification tag from [`verify_rubicon.py`](verify_rubicon.py).
+
+### 1. Offset-sum recovery and unavoidable carry
+
+Distributing an integer total `6` across `4` uniform grid intervals cannot produce four equal integer steps. The unique balanced integer allocation is `(1, 1, 2, 2)`, summing to `6`. The `1 -> 2` transition is not measurement noise or a broken bin; it is the exact arithmetic carry that locates the sub-grid seam where a coarse spacing fails to divide the underlying total evenly. Retaining the exact step-change rather than smoothing it away recovers the seam location directly.
+
+### 2. Split-epimorphism fiber inversion
+
+Let `q: X -> Y` be a surjective reading (projection) and let `s: Y -> X` be a right-inverse section satisfying `q(s(y)) = y` for every `y` in `Y`. Every state `x` in `X` decomposes losslessly into its **section lift** and its **retained kernel residual**:
+
+```text
+x = section_lift(projected_image(x)) + retained_kernel_residual(x)
+```
+
+Over the 8-bit extended Hamming space `F_2^8` (`[C2]`), addition is bitwise XOR (`^`):
+
+```text
+projected_image          = q(x) = (syndrome_3bit, overall_parity_1bit)
+section_lift             = s(projected_image)
+retained_kernel_residual = x ^ section_lift     (always lies in ker(q) = [8,4,4])
+x                        = section_lift ^ retained_kernel_residual
+```
+
+Standing inside the projected image `Y` and lifting back through one fixed section `s` makes `s(q(x))` look like the whole state, hiding the entire fiber `ker(q)` behind an apparent boundary. When a second observer uses a different valid section `s'`, the projected image `y = q(x)` stays invariant while the **section-shift cocycle**
+
+```text
+delta(s, s'; y) = s(y) - s'(y)   (or s(y) ^ s'(y) over F_2^8)
+```
+
+moves strictly inside `ker(q)`. What looks fixed from one lift is revealed as frame-dependent as soon as two sections are compared.
+
+### 3. The `[7,4,3]` to `[8,4,4]` crossing horizon
+
+The binary `[7,4,3]` Hamming code partitions all `128` seven-bit words into `16` disjoint balls of `8` words (`[A1, A3]`), with minimum distance `3` (`[A2]`):
+
+- **Inside the return radius (`d = 1`):** `112` of `112` single-bit flips return uniquely to their source codeword (`[A4]`).
+- **Crossing the Voronoi boundary (`d = 2`):** `336` of `336` double-bit flips cross into the ball of a *different* codeword and silently alias to the wrong word (`[A4-twin]`). Internal syndrome decoding reports a clean correction even though it has moved the state further from its origin.
+- **Adding the 8th parity bit (`[8,4,4]`):** Extending `[7,4,3]` by one overall parity bit yields the self-dual `[8,4,4]` code of minimum distance `4` (`[A7-repair]`). Over all `256` eight-bit states (`[C2]`):
+  - `16` states sit at distance `0` (exact codewords),
+  - `128` states sit at distance `1` (uniquely routable single-bit displacements),
+  - `112` states sit at distance `2` (**detected-but-unroutable horizon states**).
+  For example, `0x6F` lies at distance `2` from `4` tied codewords (`[C2-twin]`): its section lift remains total, while nearest-codeword decoding detects the tie and must halt instead of silently aliasing.
+- **No privileged center (`GL(3,2)` transitivity and closed surface):** The code's automorphism group has order `168` out of `5,040` coordinate permutations (`[A5]`) and acts transitively on all `7` coordinates (`[A10]`): no position is structurally singled out as a center or special axis. On the incidence side, the `7` vertices, `21` edges, and `14` triangular faces (two interlocked Fano planes `PG(2,2)`) close into a radius-free toroidal surface with Euler characteristic `7 - 21 + 14 = 0` (`[A12, A13, A13-planes]`).
+
+### 4. Four-channel parity horizon and the `[8,4,4]` `70 = 56 + 14` subset split
+
+In `[8,4,4]`, the four linear checks (`3` Hamming checks plus `1` overall parity check) define a four-channel parity projection `q: F_2^8 -> F_2^4` whose `16` fibers each contain `16` states. Among the `C(8,4) = 70` weight-4 subsets of the eight coordinates:
+
+- Exactly **`14`** are the weight-4 codewords of `[8,4,4]` (forming an `S(3,4,8)` Steiner quadruple system in which every triple of coordinates determines a unique fourth coordinate).
+- The remaining **`56`** weight-4 subsets carry nonzero four-channel syndromes and lie strictly outside the code.
+
+Thus `70 = 56 + 14` splits the balanced half-weight subsets cleanly into `14` zero-syndrome codewords and `56` horizon-crossing complements.
+
+---
+
+## Tier 2 — Measured Multi-Station and Tracking Data
+
+The measurements summarized below are empirical space-mission and radio-tracking reductions, **not** mathematical deductions from `[7,4,3]` or `[8,4,4]`.
+
+> **Data provenance note:** The two reduced heliosphere summary tables (Parker Solar Probe / outer-heliosphere radial ladder and the Ulysses five-zone latitude scan) are documented by contract in the broader project corpus and are **not** bundled as raw datasets in this repository. They are recorded here as published/mission empirical context illustrating how single-station extrapolation diverges from multi-station co-change measurements.
+
+### 1. Earth-to-Voyager 1 Doppler range-rate split
+
+In deep-space radio Doppler tracking of Voyager 1, an observed range-rate of `33.1 km/s` splits into `16.2 km/s` from Earth's orbital line-of-sight velocity and `16.88 km/s` from the spacecraft's motion. Doppler frequency shift reads the velocity projection accurately while leaving the integer carrier-wavelength range level unread in the frequency channel alone—a direct physical example of a projective reading that leaves a well-defined fiber coordinate outside a single measurement channel.
+
+### 2. Heliosphere multi-station ladder (`0.41 -> 104.43 AU`) and Ulysses latitude scan
+
+Comparing a single-station 1D Parker-spiral radial projection against multi-station in-situ measurements spanning Parker Solar Probe (`0.41 AU`) outward to Voyager 2 (`104.43 AU`) shows systematic divergence between outward extrapolation and multi-station co-change readings:
+
+| Regime / station benchmark | Heliocentric distance | 1D radial projection (`pred / obs`) |
+| :--- | :--- | :--- |
+| Inner heliosphere (Parker Solar Probe anchor) | `0.41 AU` | baseline inner anchor |
+| Earth orbit | `1.00 AU` | `1.08` |
+| Neptune encounter | `29.415 AU` | `25.19` |
+| Pre-termination-shock outer heliosphere | `80.51 AU` | `29.84` |
+| Heliosheath (Voyager 2) | `104.43 AU` | `56.33` |
+
+Across heliographic latitude, the Ulysses five-zone latitude scan (`-80.2°` to `+80.2°`) measures a polar-to-equatorial solar-wind speed ratio of `1.8343`. Together, the radial ladder and latitude scan show how projecting outward from one ecliptic station misses large multi-dimensional structure that only multi-station, off-ecliptic co-change measurements resolve.
+
+### 3. Moved-instrument methodological principle
+
+Any physical instrument retains calibration scales (clock rates, baseline lengths, spectral responses) established in its fabrication frame. When an instrument is moved across environments, or when an analytical model rescales a region's metric, a gradient term enters the measurement chain. Good metrology requires auditing that instrument-frame gradient before attributing a residual drift solely to the distant target.
+
+**Explicit epistemic boundary:** This is a general methodological audit principle. It **does not claim** that any specific published astrophysical, heliospheric, or cosmological anomaly is an instrument artifact.
+
+---
+
+## Tier 3 — Conceptual Synthesis (Non-Deductive Framing)
+
+> **Epistemic status:** This section is interpretive framing designed to connect structural intuitions across domains. It is **not** a mathematical proof and **not** an empirical demonstration.
+
+### Extended sphere versus bowled evert
+
+Standing *at* a horizon while projecting outward through one fixed section lift creates a persistent geometric illusion: the observed world appears as an **extended sphere** centered on the observer's own coordinates, with distance and discrepancy radiating away from "here."
+
+When multiple independent readers or stations pool their retained kernel residuals, that apparent center dissolves—echoing the vertex transitivity of `GL(3,2)` (`[A10]`) and the radius-free 14-triangle closed surface (`[A13]`). Instead of an outward shell centered on a single vantage point, the reading behaves like a **bowled evert** (complement eversion): the surrounding medium and the observer's own omitted degrees of freedom fold back into every local measurement.
+
+### Governance and AI–human parallel
+
+The same single-vantage illusion drives institutional and AI–human governance failures. When an organization or an automated system mistakes its single-camera projection and internal consistency checks for whole-scene mastery, it assumes every discrepancy sits within its self-correction radius (`d <= 1`). Once a real-world failure crosses the `d = 2` horizon, internal self-correction does not restore accuracy—it either silently aliases onto a plausible-looking wrong state (`[A4-twin]`) or stalls at an unresolvable tie (`[C2-twin]`). Detecting and resolving horizon crossings requires independent external readers, which is the starting point of [`ETHICAL_USE.md`](ETHICAL_USE.md).

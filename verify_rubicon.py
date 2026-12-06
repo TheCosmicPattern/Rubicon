@@ -18,7 +18,14 @@ code; floating point only where a measurement with an error bar is compared.
 from fractions import Fraction
 from itertools import combinations, permutations, product
 from math import comb, exp, log
+import os
 from random import Random
+
+if not __debug__ or os.environ.get("PYTHONOPTIMIZE"):
+    raise SystemExit(
+        "REFUSED: verify_rubicon.py must not run with -O or PYTHONOPTIMIZE "
+        "(assertions and debug guards must remain enabled)."
+    )
 
 FAILED = []
 
@@ -286,7 +293,7 @@ ok("B7-twin", sum(1 for s in snr if s < 0) == 4,
 # C. What the line developed after March 2026 (all exact integer arithmetic,
 #    zero floats, each paired with a failing twin).
 # --------------------------------------------------------------------------
-print("\nC. Exact routing, [8,4,4] cleave, and carrier-bias boundary (post-March synthesis)")
+print("\nC. Exact routing, [8,4,4] split-exact decomposition, and carrier-bias boundary (post-March synthesis)")
 
 
 def syn_int(word7):
@@ -324,7 +331,10 @@ bad_routed[0] ^= 1
 ok("C1-twin", fold_xor(bad_routed) != fold_xor(sample_bodies[1]),
    "twin: corrupting one routed channel breaks total XOR conservation")
 
-# Split-exact [8,4,4] decomposition: FOR = (syndrome, overall_parity), AFT = section lift, UN = x ^ AFT.
+# Split-exact [8,4,4] decomposition:
+#   projected image        = (syndrome, overall_parity)
+#   section lift           = right-inverse representative in F_2^8
+#   retained kernel residual = x ^ section_lift (lies in the extended code)
 EXT_CODE = [sum(bit << (7 - i) for i, bit in enumerate(c)) for c in ext]
 EXT_SET = set(EXT_CODE)
 
@@ -344,11 +354,11 @@ for x in range(256):
         SECTION_S[y] = x
 
 
-def cleave8(x):
-    for_v = q8(x)
-    aft_v = SECTION_S[for_v]
-    un_v = x ^ aft_v
-    return for_v, aft_v, un_v
+def decompose8(x):
+    projected_image = q8(x)
+    section_lift = SECTION_S[projected_image]
+    kernel_residual = x ^ section_lift
+    return projected_image, section_lift, kernel_residual
 
 
 def nearest8(x):
@@ -357,15 +367,21 @@ def nearest8(x):
     return dmin, cands
 
 
-all_recompose = all(q8(cleave8(x)[1]) == cleave8(x)[0] and (cleave8(x)[1] ^ cleave8(x)[2]) == x and cleave8(x)[2] in EXT_SET for x in range(256))
+all_recompose = all(
+    q8(decompose8(x)[1]) == decompose8(x)[0]
+    and (decompose8(x)[1] ^ decompose8(x)[2]) == x
+    and decompose8(x)[2] in EXT_SET
+    for x in range(256)
+)
 d_counts = {0: 0, 1: 0, 2: 0}
 for x in range(256):
     d_counts[nearest8(x)[0]] += 1
 ok("C2", all_recompose and d_counts == {0: 16, 1: 128, 2: 112},
-   "split-exact [8,4,4] cleave: q(AFT)=FOR, AFT^UN=x, UN in code for all 256 states (16 codewords, 128 single-bit, 112 detected 2-bit)")
+   "split-exact [8,4,4] decomposition: q(section_lift)=projected_image, section_lift^retained_kernel_residual=x, "
+   "retained_kernel_residual in code for all 256 states (16 codewords, 128 single-bit, 112 detected 2-bit horizon states)")
 d_6f, cands_6f = nearest8(0x6F)
 ok("C2-twin", d_6f == 2 and len(cands_6f) == 4,
-   "twin: state 0x6f is at distance 2 from 4 tied codewords (detected, unroutable) while its section lift AFT remains total")
+   "twin: state 0x6f sits at distance 2 from 4 tied codewords (detected horizon, unroutable) while its section lift remains total")
 
 # Carrier-bias separation: unordered Hamming distance vs ordered magnitude shift.
 lsb_shift = abs((0 ^ 1) - 0)          # flip bit 0: Hamming dist 1, integer jump 1
@@ -379,4 +395,4 @@ print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
 print("PASS  every statement holds and every twin fails as it should.")
-print("Kept: A0 to A6, A11 to A13, B1, B6 (arithmetic), B7 (measured values), C1 to C3 (exact routing, [8,4,4] cleave, carrier-bias law). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10. Held, not verdicts (scene left out): B2 to B5, B7-twin.")
+print("Kept: A0 to A6, A11 to A13, B1, B6 (arithmetic), B7 (measured values), C1 to C3 (exact routing, [8,4,4] split-exact decomposition, carrier-bias law). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10. Held, not verdicts (scene left out): B2 to B5, B7-twin.")

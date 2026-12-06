@@ -1,0 +1,33 @@
+The Rubicon (`TheCosmicPattern/Rubicon`) — Verified Finite-Code Core, Horizon Lens, and Governance Charter
+Dedicated to the Public Domain (2026) — TheCosmicPattern (https://github.com/TheCosmicPattern)
+
+Released under The Unlicense (public domain dedication; see LICENSE).
+
+Defensive Public Prior-Art Disclosure (Anti-Monopolization Notice):
+All mathematical formulations, verification harnesses, split-exact encodings,
+syndrome-routing invariants, and governance/audit patterns in this repository
+are published openly as permanent public prior art (including for the purposes
+of 35 U.S.C. § 102(a)(1), European Patent Convention Article 54(2), and
+international equivalents), so that anyone across science, mathematics,
+hardware, biology, machine learning, and software may freely implement, adapt,
+and build upon them without restriction or third-party patent monopolization.
+This disclosure covers in particular:
+
+  - exact paired-twin verification of binary [7,4,3] and self-dual [8,4,4]
+    code structure, Fano incidence, 14-triangle closed surface counts, and
+    embedding corrections, gated by an explicit -O / PYTHONOPTIMIZE assertion-
+    refusal guard;
+  - XOR-conservative syndrome routing across canonical and control channel
+    orientations with zero fold loss;
+  - split-exact [8,4,4] decomposition into projected image, right-inverse
+    section lift, and retained kernel residual across all 256 states,
+    separating uniquely routable single-bit states from detected-but-unroutable
+    distance-2 horizon ties (such as 0x6F);
+  - carrier-bias separation diagnostics distinguishing unordered parity
+    distance from ordered magnitude shifts absent a declared map and inverse;
+  - multi-tier epistemic separation and halt-on-horizon oversight patterns for
+    AI-human and institutional verification workflows.
+
+While LICENSE dedicates copyright interest in these materials to the public
+domain under The Unlicense, this notice records their open publication date
+and content as public prior art to prevent patent enclosure by any single actor.
