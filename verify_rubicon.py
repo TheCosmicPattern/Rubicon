@@ -391,8 +391,41 @@ ok("C3", bin(0 ^ 1).count("1") == bin(0 ^ (1 << 6)).count("1") == 1 and msb_shif
 ok("C3-twin", lsb_shift != msb_shift,
    "twin: an ordered integer carrier separates bit 0 from bit 6 by a factor of 64 where Hamming distance sees zero difference")
 
+# The same code in the chart the sibling repositories write it in. There, bit j of a 7-bit integer is
+# position j + 1 and the syndrome is the XOR of the positions that are set (kernels: epoch_stream.h;
+# axioms: hamming743_decode; prismatic-lens: the parity masks 0x55, 0x66, 0x78; dossiers: the workspace
+# chart). Here H is the first version's matrix and syn_int reads the integer most significant bit first.
+# The single-bit syndromes name where each bit goes: carried there, the two charts are one code.
+LABEL = [syn_int(1 << b) for b in range(7)]
+
+
+def positional_syndrome(word7):
+    s = 0
+    for j in range(7):
+        if (word7 >> j) & 1:
+            s ^= j + 1
+    return s
+
+
+def to_positional(word7):
+    return sum(1 << (LABEL[b] - 1) for b in range(7) if (word7 >> b) & 1)
+
+
+carried = sum(syn_int(w) == positional_syndrome(to_positional(w)) for w in range(128))
+uncarried = sum(syn_int(w) == positional_syndrome(w) for w in range(128))
+code7 = {w for w in range(128) if syn_int(w) == 0}
+positional_code = {w for w in range(128) if positional_syndrome(w) == 0}
+ok("C4", LABEL == [1, 2, 4, 7, 3, 5, 6] and sorted(map(to_positional, range(128))) == list(range(128))
+   and carried == 128 and {to_positional(w) for w in code7} == positional_code,
+   f"one code in two charts: integer bits 0..6 carry syndromes {LABEL}; moving each bit to the position its "
+   f"syndrome names turns this syndrome into the positional one on {carried}/128 words and these 16 code words "
+   "into the positional chart's 16, the chart kernels, axioms, prismatic-lens and dossiers use")
+ok("C4-twin", uncarried == 16 and len(code7 & positional_code) == 4,
+   f"twin: read as the same integers without the move, the two syndromes agree on {uncarried}/128 words "
+   f"({128 - uncarried}/128 differ) and the two sets of 16 code words share {len(code7 & positional_code)}")
+
 print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
 print("PASS  every statement holds and every twin fails as it should.")
-print("Kept: A0 to A6, A11 to A13, B1, B6 (arithmetic), B7 (measured values), C1 to C3 (exact routing, [8,4,4] split-exact decomposition, carrier-bias law). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10. Held, not verdicts (scene left out): B2 to B5, B7-twin.")
+print("Kept: A0 to A6, A11 to A13, B1, B6 (arithmetic), B7 (measured values), C1 to C4 (exact routing, [8,4,4] split-exact decomposition, carrier-bias law, the code in the sibling repositories' chart). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10. Held, not verdicts (scene left out): B2 to B5, B7-twin.")

@@ -1,18 +1,18 @@
 # The Rubicon
 
-A reading returns part of what it reads. The part it leaves out is not a mistake of the reading; it is a remainder, and it has a shape. Within the `TheCosmicPattern` ecosystem, this repository serves as **Pillar 6 — Horizon, Crossing & Governance**: the minimal verified `[7,4,3]` / `[8,4,4]` finite-code core, the three-tier horizon and bowled-evert lens, the four-level ethics and non-misuse charter, the full March 2026 errata record, and clean routing to sibling repositories.
+A reading returns part of what it reads. The part it leaves out is not a mistake of the reading; it is a remainder, and it has a shape. Among the `TheCosmicPattern` repositories this one is the finite-code core: the `[7,4,3]` / `[8,4,4]` packing on which the minimal-packing section of the monograph *Relational Distinction* (a private pre-release) rests, checked here in exact arithmetic and carried into the chart the sibling repositories write the same code in (C4). Around it: the three-tier horizon and bowled-evert lens, the four-level ethics and non-misuse charter, the full March 2026 errata record, and routing to the sibling repositories.
 
 ```bash
 python3 -I verify_rubicon.py
 ```
 
-One file, standard library only. It asserts 38 statements (Sections A, B, and C), refuses to execute under `-O` or `PYTHONOPTIMIZE` so assertion guards cannot be silently stripped, and exits non-zero if any statement breaks. Every core claim is paired with a failing twin: the nearest case in which the statement is false, which must fail.
+One file, standard library only. It asserts 40 statements (Sections A, B, and C), refuses to execute under `-O` or `PYTHONOPTIMIZE` so assertion guards cannot be silently stripped, and exits non-zero if any statement breaks. Every core claim is paired with a failing twin: the nearest case in which the statement is false, which must fail.
 
-## Four-layer architecture (Pillar 6)
+## Four layers
 
 | Layer | Files | Epistemic scope |
 | :--- | :--- | :--- |
-| **1. Minimal Verified Core** | [`verify_rubicon.py`](verify_rubicon.py), [`CHECKED.md`](CHECKED.md) | **Tier 1 (Exact arithmetic):** 38 verified statements and failing twins covering `[7,4,3]` / `[8,4,4]`, XOR-conservative syndrome routing, split-exact decomposition, carrier-bias separation, and `-O` / `PYTHONOPTIMIZE` refusal. |
+| **1. Minimal Verified Core** | [`verify_rubicon.py`](verify_rubicon.py), [`CHECKED.md`](CHECKED.md) | **Tier 1 (Exact arithmetic):** 40 verified statements and failing twins covering `[7,4,3]` / `[8,4,4]`, XOR-conservative syndrome routing, split-exact decomposition, carrier-bias separation, the code carried into the sibling repositories' chart, and `-O` / `PYTHONOPTIMIZE` refusal. |
 | **2. Horizon & Bowled-Evert Lens** | [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md) | **Tiers 1–3 separated:** exact carry/fiber/horizon geometry (Tier 1), measured multi-station space-tracking reductions (Tier 2), and non-deductive conceptual synthesis of extended-sphere vs. bowled-evert lensing (Tier 3). |
 | **3. Ethics, Non-Misuse & Commons Charter** | [`ETHICAL_USE.md`](ETHICAL_USE.md), [`NOTICE`](NOTICE), [`ACCESSIBILITY.md`](ACCESSIBILITY.md), [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md) | **Tier 4 (Human values & governance — strictly outside the code):** four-level epistemic separation, `d <= 1` vs. `d >= 2` external-oversight boundary, five explicit misapplications to refuse, future AI/crypto/commons concerns, defensive public prior art, accessibility, and lineage. |
 | **4. March 2026 Errata & Ecosystem Routing** | [`CHANGES.md`](CHANGES.md), [`isw_prediction.py`](isw_prediction.py) | Statement-by-statement record of the March 2026 paper (kept, corrected, bounded, open, withdrawn), the unchanged 18 March 2026 registered ISW prediction, and routing to matured sibling repositories. |
@@ -56,6 +56,7 @@ Over the months following March 2026, the line separated these layers itself. Th
 | XOR-conservative routing (`RX_EDGE_OUT`) | routing each off-codeword slot to the channel named by its syndrome conserves the total XOR fold identically (`0%` loss) across canonical and control orientations | C1, C1-twin |
 | Split-exact `[8,4,4]` decomposition | every 8-bit word decomposes as `x = section_lift ^ retained_kernel_residual` with `q(section_lift) = projected_image` and `retained_kernel_residual` in the code (16 codewords, 128 single-bit, 112 detected 2-bit horizon states such as `0x6f` tied across 4 codewords) | C2, C2-twin |
 | Carrier-bias separation | flipping bit 0 (shift 1) and bit 6 (shift 64) are both Hamming distance 1; unordered parity carriers cannot directly represent ordered physical magnitudes without a declared map and inverse | C3, C3-twin |
+| One code, two charts | this page's check matrix reads a 7-bit integer most significant bit first, so its bits 0 to 6 carry the syndromes `1, 2, 4, 7, 3, 5, 6`. Moving each bit to the position its syndrome names turns this syndrome into the positional one (bit `j` is position `j + 1`, the syndrome is the XOR of the positions set) on 128 of 128 words. That positional chart is the one [`kernels`](https://github.com/TheCosmicPattern/kernels) (`epoch_stream.h`), [`axioms`](https://github.com/TheCosmicPattern/axioms) (`hamming743_decode`), [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens) (masks `0x55, 0x66, 0x78`) and [`dossiers`](https://github.com/TheCosmicPattern/dossiers) (its workspace chart) use. Read as the same integers without the move, the two syndromes agree on only 16 of 128 words | C4, C4-twin |
 
 ## What was corrected and bounded from the March 2026 paper
 
@@ -71,14 +72,17 @@ Rather than packing unrelated claims under one roof, each branch of the work now
 - **Exact residual calculus & carrier-bias law:** [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) (zero-dependency exact integer/rational verification library and formal Lean 4 kernel).
 - **Single-header C99 BF16 kernels, exact dot products & SECDED:** [`kernels`](https://github.com/TheCosmicPattern/kernels).
 - **Cyclotomic digit channels & `142857`:** [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens).
-- **Riemann–Masullo analytical verification line:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo).
-- **Staged / forthcoming repositories:** `relational-distinction`, `axioms`, and `dossiers` (alongside standalone methodological notes, including Frisch–Waugh–Lovell supernova host-mass analysis kept strictly separate from finite-code claims).
+- **The exact section/residual library and its first-principles grammar:** [`axioms`](https://github.com/TheCosmicPattern/axioms).
+- **Applied demonstrators, including the `[7,4,3]` charts reconciled:** [`dossiers`](https://github.com/TheCosmicPattern/dossiers).
+- **The `3x+1` paper, written in the same retained-remainder terms:** [`collatz`](https://github.com/TheCosmicPattern/collatz); short standalone letters with their verifiers: [`notes`](https://github.com/TheCosmicPattern/notes).
+- **An outside Lean 4 formalization this account follows and comments on:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo), a fork whose history is its contributors'.
+- **Not yet public:** the monograph `relational-distinction` (private pre-release), and a Frisch–Waugh–Lovell note on the supernova host-mass step, kept separate from the finite-code claims.
 
 ## Files
 
 | File | Purpose |
 | :--- | :--- |
-| [`verify_rubicon.py`](verify_rubicon.py) | 38 exact statements and failing twins covering Sections A, B, and C, with `-O` / `PYTHONOPTIMIZE` refusal guard |
+| [`verify_rubicon.py`](verify_rubicon.py) | 40 exact statements and failing twins covering Sections A, B, and C, with `-O` / `PYTHONOPTIMIZE` refusal guard |
 | [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md) | Three-tier separation of horizon geometry, measured multi-station tracking data, and bowled-evert conceptual framing |
 | [`ETHICAL_USE.md`](ETHICAL_USE.md) | Four-level epistemic separation, `d <= 1` vs. `d >= 2` governance boundary, five explicit refusals, and future concerns |
 | [`CHANGES.md`](CHANGES.md) | The March 2026 paper, statement by statement (kept, corrected, bounded, open, withdrawn), plus the Pillar-6 rebuild record |
