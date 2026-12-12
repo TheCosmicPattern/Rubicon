@@ -1,6 +1,6 @@
 # The Rubicon
 
-A reading returns part of what it reads. The part it leaves out is not a mistake of the reading; it is a remainder, and it has a shape. Among the `TheCosmicPattern` repositories this one is the finite-code core: the `[7,4,3]` / `[8,4,4]` packing on which the minimal-packing section of the monograph *Relational Distinction* (a private pre-release) rests, checked here in exact arithmetic and carried into the chart the sibling repositories write the same code in (C4). Around it: the three-tier horizon and bowled-evert lens, the four-level ethics and non-misuse charter, the full March 2026 errata record, and routing to the sibling repositories.
+A reading returns part of what it reads. The part it leaves out is not a mistake of the reading; it is a remainder, and it has a shape. Among the `TheCosmicPattern` repositories this one is the finite-code core: the `[7,4,3]` / `[8,4,4]` packing on which the minimal-packing section of `TheCosmicPattern/relational-distinction` rests, checked here in exact arithmetic and carried into the chart the sibling repositories write the same code in (C4). Around it: the three-tier horizon and bowled-evert lens, the four-level ethics and non-misuse charter, the full March 2026 errata record, and routing to the sibling repositories.
 
 ```bash
 python3 -I verify_rubicon.py
@@ -76,7 +76,8 @@ Rather than packing unrelated claims under one roof, each branch of the work now
 - **Applied demonstrators, including the `[7,4,3]` charts reconciled:** [`dossiers`](https://github.com/TheCosmicPattern/dossiers).
 - **The `3x+1` paper, written in the same retained-remainder terms:** [`collatz`](https://github.com/TheCosmicPattern/collatz); short standalone letters with their verifiers: [`notes`](https://github.com/TheCosmicPattern/notes).
 - **An outside Lean 4 formalization this account follows and comments on:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo), a fork whose history is its contributors'.
-- **Not yet public:** the monograph `relational-distinction` (private pre-release), and a Frisch–Waugh–Lovell note on the supernova host-mass step, kept separate from the finite-code claims.
+- **Unified monograph:** `TheCosmicPattern/relational-distinction` (self-standing monograph, seven standalone LaTeX extracts, and `133`-theorem Lean 4 kernel).
+- **Not yet public:** a Frisch–Waugh–Lovell note on the supernova host-mass step, kept separate from the finite-code claims.
 
 ## Files
 
@@ -98,7 +99,3 @@ Rather than packing unrelated claims under one roof, each branch of the work now
 Public domain ([Unlicense](LICENSE)), with defensive public prior-art disclosure in [`NOTICE`](NOTICE).
 
 The observation and the first version are the author's. This version's code and pages were written with an AI coding assistant under the author's direction and checked by running and by hand as recorded in [`CHECKED.md`](CHECKED.md); the author is solely responsible for the content.
-
-## Ongoing & Open
-
-*"The universe is open source now."* Rubicon is kept open as a minimal, verifiable `[7,4,3]` / `[8,4,4]` core and a living record of its own horizons and errata, rather than a closed specification. If you stress-test the syndrome tables, find an edge case in the `-O` refusal gate, or want to sharpen the horizon/governance notes, please link back and feed your findings in.
