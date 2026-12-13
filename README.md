@@ -1,12 +1,8 @@
 # The Rubicon
 
-**Why this exists:** Coding-theory metrics break when they silently masquerade as physical laws or institutional governance — flipping bit `0` (shift `1`) and bit `6` (shift `64`) are both Hamming distance `1`, two valid bit charts of the exact same code agree on only `16/128` words without an explicit chart map, and turning a finite parity check into an authority claim hides human judgment behind math. Exact conservation lives strictly inside declared transitions and tier boundaries, never inside one unchecked metric.
+Flipping bit `0` (shift `1`) and bit `6` (shift `64`) are both Hamming distance `1`; two valid bit charts of the exact same `[7,4,3]` code agree on only `16/128` words until you move each bit to its syndrome position (`C4`, reconciling `128/128`); and turning a finite parity check into a physical or governance claim hides human judgment behind math.
 
-**Checkable in one command (`python3 -I verify_rubicon.py`):** `40` non-strippable exact-arithmetic assertions and failing twins (refusing `-O` / `PYTHONOPTIMIZE`) that separate what a finite binary code proves from what chart mismatches, magnitude conflations, or governance overreach falsely extrapolate from it:
-
-- **Exact `[7,4,3]` / `[8,4,4]` finite-code core (`A1–A14`, `C1–C2`):** every 8-bit word decomposes via `x = section_lift ^ retained_kernel_residual` (`112/112` 1-bit repairs, `336/336` 2-bit non-returns, `168` automorphisms, 14-triangle Fano closed surface `7 − 21 + 14 = 0`, and `0%`-loss XOR-conservative syndrome routing `RX_EDGE_OUT`).
-- **Incompatible bit charts reconciled (`C4`):** without moving each bit to its syndrome position, the MSB-first chart here and the positional chart used by `kernels`, `axioms`, `prismatic-lens`, and `dossiers` agree on only `16/128` words; the explicit chart map reconciles `128/128`.
-- **Where the analogy breaks (`C3` & four-tier boundary):** unordered parity cannot directly carry ordered physical magnitudes without a declared map and inverse. This repository enforces a four-tier wall between exact finite code (`Tier 1`), physical measurements (`Tiers 2–3`), and human governance (`Tier 4`), publishing every March 2026 correction and withdrawal openly in [`CHANGES.md`](CHANGES.md).
+This repository separates what a finite binary code proves (`Tier 1`: `40` non-strippable exact-arithmetic assertions and failing twins in `verify_rubicon.py`, refusing `-O` / `PYTHONOPTIMIZE`) from physical measurements (`Tiers 2–3`, [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md)), human governance (`Tier 4`, [`ETHICAL_USE.md`](ETHICAL_USE.md)), and every March 2026 correction and withdrawal ([`CHANGES.md`](CHANGES.md)).
 
 ```bash
 python3 -I verify_rubicon.py
