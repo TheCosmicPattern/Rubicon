@@ -1,12 +1,16 @@
 # The Rubicon
 
-A reading returns part of what it reads. The part it leaves out is not a mistake of the reading; it is a remainder, and it has a shape. Among the `TheCosmicPattern` repositories this one is the finite-code core: the `[7,4,3]` / `[8,4,4]` packing on which the minimal-packing section of `TheCosmicPattern/relational-distinction` rests, checked here in exact arithmetic and carried into the chart the sibling repositories write the same code in (C4). Around it: the three-tier horizon and bowled-evert lens, the four-level ethics and non-misuse charter, the full March 2026 errata record, and routing to the sibling repositories.
+**What this repository brings, checkable in one command (`python3 -I verify_rubicon.py`):** `40` non-strippable exact-arithmetic assertions and failing twins (refusing `-O` / `PYTHONOPTIMIZE`) that separate what a finite binary code proves from what chart mismatches, magnitude conflations, or governance overreach falsely extrapolate from it.
+
+- **Exact `[7,4,3]` / `[8,4,4]` finite-code core (`A1–A14`, `C1–C2`):** every 8-bit word decomposes via `x = section_lift ^ retained_kernel_residual` (`112/112` 1-bit repairs, `336/336` 2-bit non-returns, `168` automorphisms, 14-triangle Fano closed surface `7 − 21 + 14 = 0`, and `0%`-loss XOR-conservative syndrome routing `RX_EDGE_OUT`).
+- **Incompatible bit charts reconciled (`C4`):** without moving each bit to its syndrome position, the MSB-first chart here and the positional chart used by `kernels`, `axioms`, `prismatic-lens`, and `dossiers` agree on only `16/128` words; the explicit chart map reconciles `128/128`.
+- **Where the analogy breaks (`C3` & four-tier boundary):** flipping bit `0` (shift `1`) and bit `6` (shift `64`) are both Hamming distance `1` — unordered parity cannot directly carry ordered physical magnitudes without a declared map and inverse. This repository enforces a four-tier wall between exact finite code (`Tier 1`), physical measurements (`Tiers 2–3`), and human governance (`Tier 4`), publishing every March 2026 correction and withdrawal openly in [`CHANGES.md`](CHANGES.md).
 
 ```bash
 python3 -I verify_rubicon.py
 ```
 
-One file, standard library only. It asserts 40 statements (Sections A, B, and C), refuses to execute under `-O` or `PYTHONOPTIMIZE` so assertion guards cannot be silently stripped, and exits non-zero if any statement breaks. Every core claim is paired with a failing twin: the nearest case in which the statement is false, which must fail.
+One file, standard library only. It exits non-zero if any of the 40 statements or their failing twins break.
 
 ## Four layers
 
