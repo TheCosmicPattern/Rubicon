@@ -78,7 +78,7 @@ Rather than packing unrelated claims under one roof, each branch of the work now
 - **Applied demonstrators, including the `[7,4,3]` charts reconciled:** [`dossiers`](https://github.com/TheCosmicPattern/dossiers).
 - **The `3x+1` paper, written in the same retained-remainder terms:** [`collatz`](https://github.com/TheCosmicPattern/collatz); short standalone letters with their verifiers: [`notes`](https://github.com/TheCosmicPattern/notes).
 - **An outside Lean 4 formalization this account follows and comments on:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo), a fork whose history is its contributors'.
-- **Unified monograph:** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (self-standing monograph, seven standalone LaTeX extracts, and `139`-theorem Lean 4 kernel).
+- **Unified monograph:** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (self-standing monograph, seven standalone LaTeX extracts, and `147`-theorem Lean 4 kernel).
 - **Not yet public:** a Frisch–Waugh–Lovell note on the supernova host-mass step, kept separate from the finite-code claims.
 
 ## Files
