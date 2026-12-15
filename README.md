@@ -1,8 +1,8 @@
 # The Rubicon
 
-Flipping bit `0` (shift `1`) and bit `6` (shift `64`) are both Hamming distance `1`; two valid bit charts of the exact same `[7,4,3]` code agree on only `16/128` words until you move each bit to its syndrome position (`C4`, reconciling `128/128`); and turning a finite parity check into a physical or governance claim hides human judgment behind math.
+**Two descriptions of the same error-correcting code agree on only `16` of `128` inputs when their bit positions are treated as identical. Carry the explicit position map and they agree on all `128`.** That return makes the `[7,4,3]` code used here interoperable with the positional chart in `kernels`, `axioms`, `prismatic-lens`, and `dossiers`. The same calculation exposes why a one-bit correction can be small in Hamming distance and large in numerical magnitude: flipping bit `0` changes `1`, while flipping bit `6` changes `64`.
 
-This repository separates what a finite binary code proves (`Tier 1`: `40` non-strippable exact-arithmetic assertions and failing twins in `verify_rubicon.py`, refusing `-O` / `PYTHONOPTIMIZE`) from physical measurements (`Tiers 2–3`, [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md)), human governance (`Tier 4`, [`ETHICAL_USE.md`](ETHICAL_USE.md)), and every March 2026 correction and withdrawal ([`CHANGES.md`](CHANGES.md)).
+Run `python3 -I verify_rubicon.py` for the `C4` chart witness and its failing twin, alongside the `C3` magnitude distinction. The [exact core](CHECKED.md), [physical interpretations](HORIZON_AND_EVERSION.md), [human governance](ETHICAL_USE.md), and [March corrections](CHANGES.md) retain their separate evidence. A finite code proves the stated finite relations; its physical and ethical applications require their own grounds.
 
 ```bash
 python3 -I verify_rubicon.py
