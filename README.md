@@ -10,6 +10,8 @@ python3 -I verify_rubicon.py
 
 One file, standard library only. It exits non-zero if any of the 40 statements or their failing twins break.
 
+**Workshop connection.** A one-bit reading and a one-bit correction do not imply a one-source dependence. The recovered Hamming position map makes the coordinate relation explicit; [unrestricted native source arity](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return) proves the general distinction between output width and native relation support. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
+
 ## Four layers
 
 | Layer | Files | Epistemic scope |
