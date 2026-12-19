@@ -73,7 +73,7 @@ In `[8,4,4]`, the four linear checks (`3` Hamming checks plus `1` overall parity
 - Exactly **`14`** are the weight-4 codewords of `[8,4,4]` (forming an `S(3,4,8)` Steiner quadruple system in which every triple of coordinates determines a unique fourth coordinate).
 - The remaining **`56`** weight-4 subsets carry nonzero four-channel syndromes and lie strictly outside the code.
 
-Thus `70 = 56 + 14` splits the balanced half-weight subsets cleanly into `14` zero-syndrome codewords and `56` horizon-crossing complements.
+Thus `70 = 56 + 14` splits the balanced half-weight subsets into `14` zero-syndrome codewords and `56` noncodewords. A different question is whether the bitwise intersection of two codewords is itself an admitted word. For both the seven- and eight-place codes exactly 88 of 256 ordered pairs satisfy this, because their admissible supports permit no three disjoint nonzero codewords and only complementary nonzero disjoint pairs. [Derive the common count](https://github.com/TheCosmicPattern/dossiers/blob/5b7a31c88d6b8da0be04b8001776cb3982549e91/PRESENTATION/PRES_15_RELATION_AND_COINCIDENCE_WITH_AND_DOSSIER.md#how-this-arises-within-the-joint-system). The shared count does not erase the different distances or correction radii.
 
 ---
 
