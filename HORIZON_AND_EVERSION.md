@@ -16,7 +16,7 @@ Every finite-code claim below carries its verification tag from [`verify_rubicon
 
 ### 1. Offset-sum recovery and unavoidable carry
 
-Distributing an integer total `6` across `4` uniform grid intervals cannot produce four equal integer steps. The unique balanced integer allocation is `(1, 1, 2, 2)`, summing to `6`. The `1 -> 2` transition is not measurement noise or a broken bin; it is the exact arithmetic carry that locates the sub-grid seam where a coarse spacing fails to divide the underlying total evenly. Retaining the exact step-change rather than smoothing it away recovers the seam location directly.
+Distributing an integer total `6` across `4` uniform grid intervals cannot produce four equal integer steps. The unique balanced allocation **multiset** is two 1s and two 2s, summing to 6. The displayed sorted placement (1,1,2,2) is one of six ordered allocations; its particular seam is not determined until an ordering rule is supplied. A retained step-change identifies a seam in that chosen placement; it does not locate a unique seam from the total alone. Retaining the exact step-change rather than smoothing it away recovers the seam location directly.
 
 ### 2. Split-epimorphism fiber inversion
 
@@ -55,6 +55,14 @@ The binary `[7,4,3]` Hamming code partitions all `128` seven-bit words into `16`
   - `112` states sit at distance `2` (**detected-but-unroutable horizon states**).
   For example, `0x6F` lies at distance `2` from `4` tied codewords (`[C2-twin]`): its section lift remains total, while nearest-codeword decoding detects the tie and must halt instead of silently aliasing.
 - **No privileged center (`GL(3,2)` transitivity and closed surface):** The code's automorphism group has order `168` out of `5,040` coordinate permutations (`[A5]`) and acts transitively on all `7` coordinates (`[A10]`): no position is structurally singled out as a center or special axis. On the incidence side, the `7` vertices, `21` edges, and `14` triangular faces (two interlocked Fano planes `PG(2,2)`) close into a radius-free toroidal surface with Euler characteristic `7 - 21 + 14 = 0` (`[A12, A13, A13-planes]`).
+
+### How much independent side information makes two errors correctable?
+
+In the extended binary [8,4,4] code there are 16 codewords: zero, the all-one word, and fourteen weight-four words. Any two distinct codewords either differ in exactly four positions or are complements (distance eight). Two arbitrary visible errors have a common report exactly when the distance is at most four. Thus every two noncomplementary words conflict, while a complementary pair does not.
+
+A side label that enables recovery of the *entire* source under two arbitrary errors must separate all such conflicts. A single label class can contain at most two codewords, and if it contains two they must be complementary. Therefore at least eight labels are required: three binary side bits are necessary. They are also sufficient: label each complementary pair by its coset modulo the all-one word, then choose within that pair the codeword matching within the error budget. The pair distance eight even permits three arbitrary errors. This derives the exact minimum, not merely a successful choice. The side information is assumed independent and intact; if it can itself be corrupted the scene changes.
+
+One or two exact *linear* side bits do not give an additional universally recoverable distinction from a report with two errors. Inside each side fibre the kernel has dimension at least two. Its weight-four vectors span it: the only possible nonzero vector not of weight four is the all-one vector; if present, it is the sum of any other nonzero vector and its complement, both weight four. Moving by these vectors connects the whole fibre by report conflicts. See [the general ambiguity quotient theorem](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#recompute-rival-explanations-before-closing-their-ambiguity). This calculation distinguishes a useful side label for a particular target or report from one that guarantees a complete correction.
 
 ### 4. Four-channel parity horizon and the `[8,4,4]` `70 = 56 + 14` subset split
 
