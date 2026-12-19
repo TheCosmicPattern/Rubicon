@@ -1,4 +1,6 @@
-# The Rubicon
+# Rubicon — error-correcting codes and coordinate maps
+
+Exact finite-code experiments in positional Hamming codes, parity, numerical magnitude and transformations between charts. A codeword, its address, and the magnitude assigned to that address are distinct readings.
 
 **Two descriptions of the same error-correcting code agree on only `16` of `128` inputs when their bit positions are treated as identical. Carry the explicit position map and they agree on all `128`.** That return makes the `[7,4,3]` code used here interoperable with the positional chart in `kernels`, `axioms`, `prismatic-lens`, and `dossiers`. The same calculation exposes why a one-bit correction can be small in Hamming distance and large in numerical magnitude: flipping bit `0` changes `1`, while flipping bit `6` changes `64`.
 
@@ -9,8 +11,6 @@ python3 -I verify_rubicon.py
 ```
 
 One file, standard library only. It exits non-zero if any of the 40 statements or their failing twins break.
-
-**Workshop connection.** A one-bit reading and a one-bit correction do not imply a one-source dependence. The recovered Hamming position map makes the coordinate relation explicit; [unrestricted native source arity](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#source-arity-and-retained-return) proves the general distinction between output width and native relation support. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
 
 ## Four layers
 
@@ -103,3 +103,5 @@ Rather than packing unrelated claims under one roof, each branch of the work now
 Public domain ([Unlicense](LICENSE)), with defensive public prior-art disclosure in [`NOTICE`](NOTICE).
 
 The observation and the first version are the author's. This version's code and pages were written with an AI coding assistant under the author's direction and checked by running and by hand as recorded in [`CHECKED.md`](CHECKED.md); the author is solely responsible for the content.
+
+[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#what-can-persist-through-a-change-of-participants) · [Workshop map](https://github.com/TheCosmicPattern/TheCosmicPattern).
