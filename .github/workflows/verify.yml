@@ -24,17 +24,30 @@ jobs:
         run: python3 -I verify_rubicon.py
       - name: Assertion-refusal gate under -O and PYTHONOPTIMIZE
         run: |
-          if python3 -O verify_rubicon.py; then
-            echo "ERROR: verify_rubicon.py must refuse to run under -O"
-            exit 1
-          fi
-          if PYTHONOPTIMIZE=1 python3 verify_rubicon.py; then
-            echo "ERROR: verify_rubicon.py must refuse to run under PYTHONOPTIMIZE=1"
-            exit 1
-          fi
-          echo "refusal gate passed"
+          expect_refusal() {
+            status=0
+            output=$("$@" 2>&1) || status=$?
+            printf '%s\n' "$output"
+            test "$status" -eq 1 &&
+              test "$output" = 'REFUSED: verify_rubicon.py must not run with -O or PYTHONOPTIMIZE (assertions and debug guards must remain enabled).'
+          }
+          expect_refusal python3 -O verify_rubicon.py
+          expect_refusal env PYTHONOPTIMIZE=1 python3 verify_rubicon.py
       - name: The registered prediction still runs as registered
-        run: python3 -I isw_prediction.py
+        run: |
+          python3 -I isw_prediction.py
+          python3 -I - <<'PY'
+          import json, math
+          from pathlib import Path
+          report = json.loads(Path("experiment_results/isw_prediction.json").read_text())
+          bins = report["bins"]
+          assert [(row["z_lo"], row["z_hi"]) for row in bins] == [
+              (0.1, 0.5), (0.5, 1.0), (1.0, 1.5), (1.5, 2.0), (2.0, 3.0)]
+          expected = (2.37451822, 1.76743339, 1.26519392, 0.81674180, 0.37747887)
+          for row, value in zip(bins, expected):
+              assert math.isclose(row["enhancement_pct"], value, rel_tol=0, abs_tol=1e-7)
+          assert math.isclose(report["total_enhancement_pct"], 1.67420226, rel_tol=0, abs_tol=1e-7)
+          PY
       - name: No compiled file is tracked
         run: |
           set -e
