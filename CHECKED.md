@@ -20,6 +20,22 @@ Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6
 
 **Arbitrary retained positions and checks.** For a binary parity-check matrix $H$, let $S$ be the actual free positions, fix the other bits to $a$, and retain any collection of check rows $J$ with readings $b$. The relation is $H_{J,S}x=b-H_{J,S^c}a$. It admits nothing if the right side is outside the image; otherwise the exact fibre has $2^{|S|-\operatorname{rank}H_{J,S}}$ words, by rank–nullity. Any further linear target is determined on that fibre iff its row annihilates the restricted kernel. Thus holding a position zero, leaving a check unread, and supplying a check reading of zero are different operations even when some total count agrees. The finite code's actual incidence supplies the rank; neither the count of checked positions nor the count of check rows alone supplies it. This general algebraic proof extends the A14 comparison without treating the unused positions as absent from every scene.
 
+
+## What the complete syndrome distribution identifies about independent faults
+
+For known check columns $h_j\in V=\mathbb F_2^r$ and independent bit faults $X_j$ of probabilities $p_j\in[0,1]$, the syndrome $S=\sum_j h_j X_j$ has character readings
+$$\chi(a)=\mathbb E(-1)^{a(S)}=\prod_{j:a(h_j)=1}(1-2p_j),\qquad a\in V^*.$$
+The whole distribution is recovered by finite character orthogonality. It identifies the following **complete joint invariant**, including unbiased and more-likely-than-not faults:
+
+* $U=\operatorname{span}\{h_j:p_j=1/2\}$, since $\chi(a)\ne 0$ holds precisely for annihilators of $U$.
+* The element $v=\sum_{j:p_j>1/2}h_j+U$ in $V/U$, since the signs of the surviving characters are exactly $(-1)^{a(v)}$.
+* For each nonzero $h\in V/U$, the product $D_h=\prod_{j:h_j+U=h}|1-2p_j|$ (empty product one). Writing $s=\dim(V/U)$, for $s>0$,
+$$D_h^{2^{s-1}}=\frac{\prod_{a\in U^\perp:a(h)=1}|\chi(a)|}{\prod_{a\in U^\perp:a(h)=0}|\chi(a)|}.$$
+
+Indeed, the column $h$ contributes in all $2^{s-1}$ numerator terms and none in the denominator; every other nonzero quotient column contributes equally by the independence of the two distinct linear conditions. All factors are positive here. In dimension zero there are no such products. Conversely, the three readings reconstruct every character: zero off $U^\perp$, and on $U^\perp$ the product of the indicated $D_h$ with sign $(-1)^{a(v)}$. Thus two assignments of independent probabilities have exactly the same syndrome law **if and only if** their three readings agree. No distinction between fault histories or individual rates beyond these readings follows from that law. In particular a half-probability column can obscure other columns in its span, and a zero column contributes no reading regardless of its bias.
+
+In the seven-column Hamming scene all columns are distinct and nonzero. If every $p_j<1/2$, then $U=0$, $v=0$ and the products each have one factor: the full syndrome law identifies all seven individual rates. It does not identify the actual fault on one occurrence, nor justify independence in a physical device. The [Fock syndrome calculation](https://github.com/TheCosmicPattern/notes/blob/main/notes/E2_BOSE_FERMI_LETTER_BRIEF.md) supplies the same character relation for its independent geometric occupations, with a different source of the attenuation factors. Here their sign and zero are allowed to participate rather than supplying an a priori bias restriction.
+
 ## The measurements
 
 **HELD, 2026-12-01 (author's review).** B2 to B5 and B7-twin judge each row on its own and score it against numbers drawn as independent, in floating point. That leaves out the scene the rows share (the base 11/15 carries both the mass step, B5, and the H0 tension, B6; the two H0 uncertainties belong to that tension; matter density and the baryon ratio share Omega_m), and it rounds each row before relating it, so the differences carried into every later comparison are rounding, not structure. These lines are a record of what was run, not verdicts. The arithmetic of B1, B1-fix, B6 and the five measured values of B7 stands. The corrections come from the line's own corrected state, with the scene carried exactly, not from these figures.
