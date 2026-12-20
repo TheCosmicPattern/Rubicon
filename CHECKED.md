@@ -36,6 +36,8 @@ Draw the integer square grid with a diagonal from the lower left to the upper ri
 
 Two vertices have the same label precisely when their difference is an integer combination of `(7,0)` and `(-2,1)`. Identifying by these translations glues each side of a parallelogram to its opposite by translation, forming a torus. Its seven square classes give fourteen distinct triangles. Seven vertices are minimal for a simplicial triangulation of a torus: each edge borders two triangles, so `3F = 2E`; Euler’s formula then gives `E = 3V`. At most `V(V−1)/2` edges can join distinct vertex pairs, hence `V ≥ 7`.
 
+Give both triangles in each square the same clockwise orientation. Each shared edge occurs once in each direction, so the signed boundary vanishes. A13 reverses the triangle `(0,3,1)`: the fourteen faces and all seven vertex links stay the same, while its three edges now have coefficients of magnitude two. Reversing *every* triangle restores cancellation. These are the only two coherent orientations. Choices must agree across each diagonal, then across the shared edges from one square to the next; stepping east visits all seven squares. The [Hodge calculation](https://github.com/TheCosmicPattern/hodge/blob/ca30954/arxiv_submission/anc/verify_hodge_frames_and_weil.py) evaluates oriented products on these same faces.
+
 ## What the complete syndrome distribution identifies about independent faults
 
 For known check columns $h_j\in V=\mathbb F_2^r$ and independent bit faults $X_j$ of probabilities $p_j\in[0,1]$, the syndrome $S=\sum_j h_j X_j$ has character readings

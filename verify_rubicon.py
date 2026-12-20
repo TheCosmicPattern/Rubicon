@@ -149,10 +149,23 @@ triples = [frozenset(t3) for t3 in combinations(range(7), 3)]
 ok("A12-twin", len(triples) == comb(7, 3) == 35 and sum(1 for t3 in triples if t3 not in lines) == 28,
    "twin: the other 28 of the 35 triples are not lines")
 
-family_1 = [tuple(sorted((i, (i + 1) % 7, (i + 3) % 7))) for i in range(7)]
-family_2 = [tuple(sorted((i, (i + 2) % 7, (i + 3) % 7))) for i in range(7)]
+# Visit each half of a square clockwise. Sorting a face later preserves
+# which vertices meet, while dropping the signs of its three edges.
+oriented_1 = [(i, (i + 3) % 7, (i + 1) % 7) for i in range(7)]
+oriented_2 = [(i, (i + 2) % 7, (i + 3) % 7) for i in range(7)]
+family_1 = [tuple(sorted(f)) for f in oriented_1]
+family_2 = [tuple(sorted(f)) for f in oriented_2]
 faces = family_1 + family_2
 edges = {frozenset(e) for f in faces for e in combinations(f, 2)}
+
+
+def signed_boundary(triangles):
+    counts = {}
+    for a, b, c in triangles:
+        for u, v in ((a, b), (b, c), (c, a)):
+            edge = (min(u, v), max(u, v))
+            counts[edge] = counts.get(edge, 0) + (1 if u < v else -1)
+    return {edge: count for edge, count in counts.items() if count}
 
 
 def one_ring(v):
@@ -168,8 +181,14 @@ def one_ring(v):
     return len(ring) == len(around) == 6
 
 
+oriented_faces = oriented_1 + oriented_2
+flipped = [oriented_faces[0][::-1], *oriented_faces[1:]]
 ok("A13", len(set(faces)) == 14 and len(edges) == 21
    and all(sum(1 for f in faces if e <= set(f)) == 2 for e in edges) and all(one_ring(v) for v in range(7))
+   and not signed_boundary(oriented_faces)
+   and not signed_boundary(f[::-1] for f in oriented_faces)
+   and [tuple(sorted(f)) for f in flipped] == faces
+   and signed_boundary(flipped) == {(0, 3): -2, (1, 3): 2, (0, 1): 2}
    and 7 - 21 + 14 == 0,
    "seven points, all 21 pairs joined, 14 triangles, every edge on exactly two of them and the triangles round "
    "each point closing into one ring: a closed surface with 7 - 21 + 14 = 0, and no radius anywhere in it")
