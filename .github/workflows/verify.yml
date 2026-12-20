@@ -41,6 +41,8 @@ jobs:
           from pathlib import Path
           report = json.loads(Path("experiment_results/isw_prediction.json").read_text())
           bins = report["bins"]
+          assert report["redshift_step"] == 0.005
+          assert [row["samples"] for row in bins] == [80, 100, 101, 101, 201]
           assert [(row["z_lo"], row["z_hi"]) for row in bins] == [
               (0.1, 0.5), (0.5, 1.0), (1.0, 1.5), (1.5, 2.0), (2.0, 3.0)]
           expected = (2.37451822, 1.76743339, 1.26519392, 0.81674180, 0.37747887)

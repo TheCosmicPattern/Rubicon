@@ -190,32 +190,36 @@ def compute_isw_prediction():
     dz = 0.005
     bin_results = []
 
-    print(f"{'Bin':>20} {'ΛCDM':>10} {'OGSI':>10} {'OGSI/ΛCDM':>10} {'Δ(%)':>8}")
+    print(f"{'Bin':>20} {'Samples':>7} {'ΛCDM':>10} {'OGSI':>10} {'OGSI/ΛCDM':>10} {'Δ(%)':>8}")
     print("-" * 62)
 
     for z_lo, z_hi, label in bins:
         int_lcdm = 0
         int_ogsi = 0
+        samples = 0
         z = z_lo
         while z < z_hi:
             int_lcdm += isw_kernel_lcdm(z) * dz
             int_ogsi += isw_kernel_ogsi(z) * dz
+            samples += 1
             z += dz
         ratio = int_ogsi / int_lcdm if int_lcdm > 0 else 0
         delta = (ratio - 1) * 100
         bin_results.append({
             'z_lo': z_lo, 'z_hi': z_hi, 'label': label,
+            'samples': samples,
             'lcdm': int_lcdm, 'ogsi': int_ogsi,
             'ratio': ratio, 'enhancement_pct': delta,
         })
-        print(f"  z={z_lo:.1f}-{z_hi:.1f} {label:>12} {int_lcdm:>10.6f} {int_ogsi:>10.6f} {ratio:>10.6f} {delta:>7.2f}%")
+        print(f"  z={z_lo:.1f}-{z_hi:.1f} {label:>12} {samples:>7} {int_lcdm:>10.6f} {int_ogsi:>10.6f} {ratio:>10.6f} {delta:>7.2f}%")
 
     # Total
     total_lcdm = sum(b['lcdm'] for b in bin_results)
     total_ogsi = sum(b['ogsi'] for b in bin_results)
     total_ratio = total_ogsi / total_lcdm if total_lcdm > 0 else 0
     total_delta = (total_ratio - 1) * 100
-    print(f"  {'TOTAL':>20} {total_lcdm:>10.6f} {total_ogsi:>10.6f} {total_ratio:>10.6f} {total_delta:>7.2f}%")
+    total_samples = sum(b['samples'] for b in bin_results)
+    print(f"  {'TOTAL':>20} {total_samples:>7} {total_lcdm:>10.6f} {total_ogsi:>10.6f} {total_ratio:>10.6f} {total_delta:>7.2f}%")
 
     # --- THE PREDICTION ---
     print("\n" + "=" * 70)
@@ -255,6 +259,7 @@ template would not establish its unique physical cause.
         'omega_m': OMEGA_M,
         'omega_l': OMEGA_L,
         'total_enhancement_pct': total_delta,
+        'redshift_step': dz,
         'bins': bin_results,
         'prediction': f"ISW model excess of {total_delta:.1f}% over the baseline in the registered bins",
         'test_method': "ISW-galaxy cross-correlation tomography (Planck × DESI/SDSS)",
