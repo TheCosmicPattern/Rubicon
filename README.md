@@ -4,6 +4,8 @@ Exact finite-code experiments in positional Hamming codes, parity, numerical mag
 
 **Two descriptions of the same error-correcting code agree on only `16` of `128` inputs when their bit positions are treated as identical. Carry the explicit position map and they agree on all `128`.** That return makes the `[7,4,3]` code used here interoperable with the positional chart in `kernels`, `axioms`, `prismatic-lens`, and `dossiers`. The same calculation exposes why a one-bit correction can be small in Hamming distance and large in numerical magnitude: flipping bit `0` changes `1`, while flipping bit `6` changes `64`.
 
+A complete collection of syndrome probabilities can [discern erased character readings and retained fault-rate products](CHECKED.md#what-the-complete-syndrome-distribution-identifies-about-independent-faults), even when individual fault rates remain indistinguishable. This is useful in [memory fault calibration](https://github.com/TheCosmicPattern/kernels/blob/main/docs/bf16_secded_inplace.md#what-recorded-fault-syndromes-can-calibrate) and [weighted Boolean witness counts](https://github.com/TheCosmicPattern/p-vs-np/blob/main/SCENE.md#retain-the-simultaneous-accepted-witnesses-in-an-affine-contraction) under their actual independence hypotheses.
+
 Run `python3 -I verify_rubicon.py` for the `C4` chart witness and its failing twin, alongside the `C3` magnitude distinction. The [exact core](CHECKED.md), [physical interpretations](HORIZON_AND_EVERSION.md), [human governance](ETHICAL_USE.md), and [March corrections](CHANGES.md) retain their separate evidence. A finite code proves the stated finite relations; its physical and ethical applications require their own grounds.
 
 ```bash
