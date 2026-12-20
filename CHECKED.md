@@ -12,7 +12,7 @@ Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6
 | At least 3 apart; 16 groups of 8; one flip returns, two never do | the same [A2, A3, A4] | `16 × 8 = 128`. `16 × 7 = 112` single flips. `16 × 21 = 336` double flips. A word two flips from a code word is not within one flip of it, so the one code word it is within one flip of (A3) is a different one. |
 | 168 symmetries | the same [A5] | Counted by trying all 5040 orderings. The first version's script printed this number as text. |
 | Not its own dual; the length-8 code is | the same [A7] | The dual of a code with 16 words of length 7 has `2^(7−4) = 8` words, so it cannot be the code. |
-| 192 holds for any three independent checks | the same [A8] | Each nonzero check fails on exactly half the words: `3 × 64 = 192`. Independence is unnecessary for this sum. |
+| 192 holds for any three nonzero checks | the same [A8] | Each nonzero check fails on exactly half the words: `3 × 64 = 192`. Independence is unnecessary for this sum. |
 | The zero directions are not the code | the same [A9] | `1111111` is in the code (its weight is 7, and each check reads 4 positions, an even number); as ordinary numbers each row of the matrix sums to 4, not 0. |
 | Every position can be moved to every other | the same [A10] | Follows from the group acting on the seven points of the plane of lines; computed, not argued. |
 | 7 lines in each family of faces on a torus | the same [A12, A13, A13-planes] | Each family covers every pair of labels once because the three differences and their negatives exhaust the six nonzero residues modulo seven. The [square tiling below](#why-the-fourteen-triangles-form-a-torus) identifies the surface from those same faces. |
@@ -54,6 +54,8 @@ In the seven-column Hamming scene all columns are distinct and nonzero. If every
 ## The measurements
 
 ### What the registered redshift expression actually implies
+
+The [historical calculator](https://github.com/TheCosmicPattern/Rubicon/blob/9e7bbe4001ce3b4bbcaa8e174775f7105d16c51a/isw_prediction.py) remains available at its original repository revision. The revised calculator retains the same five-bin numerical model; its explanatory text and the evaluation of the fractional excess changed.
 
 The calculator specifies the fractional excess
 $$ f(z)=0.03\,\frac{S(z)}{S(0)}(15/11)^z,\qquad
