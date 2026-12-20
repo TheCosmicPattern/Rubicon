@@ -6,13 +6,15 @@ Exact finite-code experiments in positional Hamming codes, parity, numerical mag
 
 A complete collection of syndrome probabilities can [discern erased character readings and retained fault-rate products](CHECKED.md#what-the-complete-syndrome-distribution-identifies-about-independent-faults), even when individual fault rates remain indistinguishable. This is useful in [memory fault calibration](https://github.com/TheCosmicPattern/kernels/blob/main/docs/bf16_secded_inplace.md#what-recorded-fault-syndromes-can-calibrate) and [weighted Boolean witness counts](https://github.com/TheCosmicPattern/p-vs-np/blob/main/SCENE.md#retain-the-simultaneous-accepted-witnesses-in-an-affine-contraction) under their actual independence hypotheses.
 
+The same check-weight total can coexist with a threefold change in variance: [derive the affine check-weight moments](CHECKED.md#what-the-weight-of-the-check-reading-identifies) from the actual repeated or opposed restricted checks. Neither moment alone supplies the check rank.
+
 The verifier includes the `C4` chart witness and its failing twin, alongside the `C3` magnitude distinction. The [exact core](CHECKED.md), [physical interpretations](HORIZON_AND_EVERSION.md), [human governance](ETHICAL_USE.md), and [March corrections](CHANGES.md) retain their separate evidence. A finite code proves the stated finite relations; its physical and ethical applications require their own grounds.
 
 ```bash
 python3 -I verify_rubicon.py
 ```
 
-One file, standard library only. It exits non-zero if any of the 40 statements or their failing twins break.
+Standard library only. Each named check reports its outcome; any failure exits non-zero.
 
 <a id="files"></a>
 
@@ -20,7 +22,7 @@ One file, standard library only. It exits non-zero if any of the 40 statements o
 
 | Layer | Files | Epistemic scope |
 | :--- | :--- | :--- |
-| **1. Minimal Verified Core** | [`verify_rubicon.py`](verify_rubicon.py), [`CHECKED.md`](CHECKED.md) | **Tier 1 (Exact arithmetic):** 40 verified statements and failing twins covering `[7,4,3]` / `[8,4,4]`, XOR-conservative syndrome routing, split-exact decomposition, carrier-bias separation, the code carried into the sibling repositories' chart, and `-O` / `PYTHONOPTIMIZE` refusal. |
+| **1. Minimal Verified Core** | [`verify_rubicon.py`](verify_rubicon.py), [`CHECKED.md`](CHECKED.md) | **Tier 1 (Exact arithmetic):** Named checks and failing twins covering `[7,4,3]` / `[8,4,4]`, XOR-conservative syndrome routing, split-exact decomposition, carrier-bias separation, the code carried into the sibling repositories' chart, and `-O` / `PYTHONOPTIMIZE` refusal. |
 | **2. Horizon & Bowled-Evert Lens** | [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md) | **Tiers 1–3 separated:** exact carry/fiber/horizon geometry (Tier 1), measured multi-station space-tracking reductions (Tier 2), and non-deductive conceptual synthesis of extended-sphere vs. bowled-evert lensing (Tier 3). |
 | **3. Ethics, Non-Misuse & Commons Charter** | [`ETHICAL_USE.md`](ETHICAL_USE.md), [`NOTICE`](NOTICE), [`ACCESSIBILITY.md`](ACCESSIBILITY.md), [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md) | **Tier 4 (Human values & governance — strictly outside the code):** four-level epistemic separation, `d <= 1` vs. `d >= 2` external-oversight boundary, five explicit misapplications to refuse, future AI/crypto/commons concerns, defensive public prior art, accessibility, and lineage. |
 | **4. March 2026 Errata & Ecosystem Routing** | [`CHANGES.md`](CHANGES.md), [`isw_prediction.py`](isw_prediction.py) | Statement-by-statement record of the March 2026 paper (kept, corrected, bounded, open, withdrawn), the unchanged 18 March 2026 registered ISW prediction, and routing to matured sibling repositories. |
@@ -69,9 +71,9 @@ Over the months following March 2026, the line separated these layers itself. Th
 ## What was corrected and bounded from the March 2026 paper
 
 - **Three code corrections:** `[7,4,3]` is not self-dual (`[8,4,4]` is, [A7]); `H^T H` over the integers does not have the code as its nullspace ([A9]); `[7,4,3]` embeds in `[15,11,3]` by holding eight positions at zero, not by leaving a check unread ([A14]).
-- **Two structural bounds:** `192` is the syndrome-weight sum of any three independent binary checks ([A8]); `GL(3,2)` acts transitively on all seven positions, so no single column is singled out by the code ([A10]).
+- **Two structural bounds:** `192` is the syndrome-weight sum of any three nonzero binary checks, even repeated ones ([A8]); `GL(3,2)` acts transitively on all seven positions, so no single column is singled out by the code ([A10]).
 - **Carrier bias and the March measurements:** placing ordered physical magnitudes onto an unordered parity carrier without a declared cross-carrier map and inverse is the carrier-bias fault ([C3]). The March `p < 0.00001`, `9.3 sigma`, and post-hoc sign-flip claims are withdrawn. Standalone isolated-row floating-point null tests (`B2–B5`, `B7-twin`) are likewise held as non-verdicts because they drop the exact identities binding the rows together.
-- **Registered ISW prediction (`isw_prediction.py`):** registered 18 March 2026 (positive late-time ISW enhancement across all bins). The five March bins sit at `+0.21, −0.04, −0.12, −0.05, −0.02` of their own errors (`chi^2 = 0.062` against null), which neither confirms nor refutes the prediction ([B7]).
+- **Registered ISW prediction (`isw_prediction.py`):** registered 18 March 2026 (positive late-time ISW enhancement across all bins). The five March bins sit at `+0.21, −0.04, −0.12, −0.05, −0.02` of their own errors (`chi^2 = 0.062` against null), which neither confirms nor refutes the prediction ([B7]). The [analytic profile](CHECKED.md#what-the-registered-redshift-expression-actually-implies) decreases through those bins, but continued mathematically has a unique minimum near z = 21.247. The continuation is not a validated physical prediction at that redshift.
 
 ## Where the matured branches now live
 

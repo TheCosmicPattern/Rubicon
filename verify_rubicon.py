@@ -112,7 +112,23 @@ other = ((1, 0, 0, 0, 0, 0, 0), (0, 1, 0, 0, 0, 0, 0), (0, 0, 1, 0, 0, 0, 0))   
 ok("A8", total == 192, "the checks that fail, summed over all 128 words: 192")
 ok("A8-twin", sum(sum(syndrome(x, other)) for x in WORDS) == 192,
    "BOUNDED: twin: three checks that each read a single bit also give 192. It is a count that holds for any "
-   "three independent checks (each fails for half of all words), not a quantity this code conserves")
+   "three nonzero checks (each fails for half of all words), not a quantity this code conserves")
+# The same actual affine scene supplies constants, multiplicities and opposition.
+def check_weight_moments(checks, d):
+    weights = [sum((sum((a >> b & 1) * (x >> b & 1) for b in range(d)) + c) % 2
+                   for a, c in checks) for x in range(1 << d)]
+    mean = sum(map(Fraction, weights)) / len(weights)
+    var = sum((w - mean)**2 for w in weights) / len(weights)
+    balance = {a: sum(1 - 2*c for h, c in checks if h == a)
+               for a in {h for h, _ in checks if h}}
+    expected = sum(c for h, c in checks if not h) + Fraction(sum(bool(h) for h, _ in checks), 2)
+    return (mean, var) == (expected, sum(Fraction(b*b, 4) for b in balance.values()))
+
+
+ok("A8-affine", all(check_weight_moments(ch, d)
+                    for d in range(4)
+                    for ch in product(product(range(1 << d), (0, 1)), repeat=3)),
+   "mean and variance agree on every ordered triple of affine checks on up to three free bits")
 ok("A9", tuple(sum(row) for row in H) == (4, 4, 4),
    "CORRECTED: over ordinary numbers the all-ones word is not sent to zero by H (each row sums to 4), so the "
    "zero directions of H-transpose-times-H are not the code; the first version read them as the code")
@@ -423,6 +439,14 @@ ok("C4", LABEL == [1, 2, 4, 7, 3, 5, 6] and sorted(map(to_positional, range(128)
 ok("C4-twin", uncarried == 16 and len(code7 & positional_code) == 4,
    f"twin: read as the same integers without the move, the two syndromes agree on {uncarried}/128 words "
    f"({128 - uncarried}/128 differ) and the two sets of 16 code words share {len(code7 & positional_code)}")
+
+# This tests an approximate model calculation, not an observed signal.
+from runpy import run_path
+isw = run_path(os.path.join(os.path.dirname(__file__), "isw_prediction.py"))
+f, slope = isw["relative_enhancement"], isw["relative_log_slope"]
+ok("D1", all(f(z) > 0 and slope(z) < 0 for z in (0, .1, .5, 1, 1.5, 2, 3, 10))
+   and slope(21.246) < 0 < slope(21.247) and f(30) > f(21.247),
+   "model calculation: descending positive registered excess, turning point in mathematical continuation")
 
 print()
 if FAILED:

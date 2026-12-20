@@ -20,7 +20,7 @@ Distributing an integer total `6` across `4` uniform grid intervals cannot produ
 
 ### 2. Split-epimorphism fiber inversion
 
-Let `q: X -> Y` be a surjective reading (projection) and let `s: Y -> X` be a right-inverse section satisfying `q(s(y)) = y` for every `y` in `Y`. Every state `x` in `X` decomposes losslessly into its **section lift** and its **retained kernel residual**:
+Let `q: X -> Y` be a surjective homomorphism of additive abelian groups and `s: Y -> X` a section satisfying `q(s(y)) = y` for every `y` in `Y` (the section need not be additive). For an arbitrary surjection of sets, retain the actual fibre instead: there is no intrinsic subtraction or common kernel. Every state `x` in `X` decomposes losslessly into its **section lift** and its **retained kernel residual**:
 
 ```text
 x = section_lift(projected_image(x)) + retained_kernel_residual(x)

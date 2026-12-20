@@ -5,9 +5,9 @@ THE RUBICON — ISW Prediction Calculator
 Computes the specific, falsifiable ISW (Integrated Sachs-Wolfe) signal
 modification predicted by the OGSI metric relative to ΛCDM.
 
-This is the prediction that ΛCDM does not make.
-If confirmed: the physical interpretation moves from BIN 3 to BIN 2.
-If falsified: the OGSI mechanism is ruled out at this λ value.
+Reproduces the registered March 2026 model calculation. This is neither
+a measurement nor a derivation from the finite code; a joint observational
+test requires survey response and covariance (see CHECKED.md).
 
 Run: python3 isw_prediction.py
 
@@ -19,7 +19,6 @@ import json
 import os
 
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "experiment_results")
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # ===================================================================
 # OGSI METRIC
@@ -90,7 +89,7 @@ def Omega_matter_z(z):
 # GROWTH FACTOR (linear perturbation theory)
 # ===================================================================
 # D(a) ∝ H(a) × ∫₀ᵃ da' / (a'H(a'))³
-# Simplified: using the approximation D(z) ≈ Ω_m(z)^0.55 / (1+z)
+# Growth-factor approximation below; the separate rate f is approximated by Ω_m^0.55.
 
 def growth_factor(z):
     """Linear growth factor D(z), normalized to D(0)=1."""
@@ -110,12 +109,11 @@ def growth_factor(z):
 #   ΔT/T_ISW = -2 ∫ (∂Φ/∂t) / c² dt
 #
 # In ΛCDM:
-#   Φ ∝ D(z) / (1+z) × δ_m
-#   The ISW signal ∝ d/dt[D(z)/(1+z)] which is driven by dark energy
+#   With the usual growth normalization, Φ ∝ D(a)/a for a fixed comoving mode.
+#   The registered numerical kernel below uses an approximate growth rate.
 #
-# In OGSI:
-#   Φ_eff = A(σ(z)) × Φ_ΛCDM
-#   The ISW signal gets an additional term from dA/dt
+# The OGSI multiplicative excess implemented here is an additional model
+# assumption, not a derivation of perturbation dynamics from the lapse.
 
 def isw_kernel_lcdm(z):
     """
@@ -130,29 +128,22 @@ def isw_kernel_lcdm(z):
     f_growth = om**0.55
     return (1 - f_growth) * math.sqrt(H_ratio_squared(z)) * growth_factor(z)
 
+def relative_enhancement(z):
+    """Registered fractional excess, without subtracting one."""
+    return LAMBDA_OGSI * sigma_normalized(z) * (15/11)**z
+
+
+def relative_log_slope(z):
+    """Derivative of log(relative_enhancement) for z >= 0."""
+    t = 1 + z
+    u = (t / 2.9)**5.6
+    return math.log(15/11) - (1.3 + 5.6 * u / (1 + u)) / t
+
+
 def isw_kernel_ogsi(z):
-    """
-    OGSI ISW kernel with perspective-flipped refractivity.
+    """Registered multiplicative model evaluated on the approximate baseline."""
+    return isw_kernel_lcdm(z) * (1 + relative_enhancement(z))
 
-    The local OGSI modification is A(σ(z)).
-    The observer at z=0 reads this through the inverted refractive base
-    (looking outward = inverted base = 15/11 per unit z).
-    This AMPLIFIES distant signals.
-    """
-    lcdm_kernel = isw_kernel_lcdm(z)
-
-    # Local enhancement at redshift z
-    local_enhancement = A_ogsi(z) - 1  # = λ × σ(z)/σ(0)
-
-    # Perspective-flipped refractivity for outward observation
-    # Base: 11/15 (R=4 info-side), inverted for outward: (15/11)^z
-    outward_base = 15/11
-    refraction_amplification = outward_base ** z
-
-    # The observed enhancement is the local enhancement × amplification
-    observed_enhancement = local_enhancement * refraction_amplification
-
-    return lcdm_kernel * (1 + observed_enhancement)
 
 # ===================================================================
 # COMPUTE THE PREDICTION
@@ -161,7 +152,7 @@ def isw_kernel_ogsi(z):
 def compute_isw_prediction():
     print("=" * 70)
     print("  THE RUBICON — ISW PREDICTION")
-    print("  Specific, falsifiable, computed from OGSI metric")
+    print("  Registered model calculation (not a measured signal)")
     print("=" * 70)
 
     # --- σ(z) profile ---
@@ -242,48 +233,21 @@ The enhancement profile follows σ(z):
 
 ΛCDM predicts NONE of this enhancement.
 
-The QUALITATIVE difference:
-  ΛCDM:  ISW kernel peaks at z ≈ 0.5, declines smoothly
-  OGSI:  ISW kernel has the same shape PLUS an enhancement that
-         DECREASES with redshift (following declining σ(z))
+The fractional excess decreases throughout the five registered bins.
+Continued mathematically, it has a unique minimum near z=21.247 before
+increasing. That continuation is not a validated physical prediction.
 
-This creates a REDSHIFT-DEPENDENT EXCESS:
-  If you measure ISW-galaxy cross-correlation in tomographic bins
-  (as current surveys can do), the LOW-z bins should show MORE
-  ISW signal than ΛCDM predicts, while HIGH-z bins should agree
-  with ΛCDM.
-
-HOW TO TEST:
-  1. Use Planck CMB temperature maps
-  2. Cross-correlate with galaxy survey catalogs (DESI, SDSS, DES)
-  3. Measure ISW amplitude in the 5 redshift bins above
-  4. Compare to ΛCDM prediction (no enhancement)
-  5. Compare to OGSI prediction (enhancement declining with z)
-
-The data exists. The computation is straightforward.
-The prediction is specific: +{bin_results[0]['enhancement_pct']:.1f}% at z < 0.5,
-declining to +{bin_results[4]['enhancement_pct']:.1f}% at z > 2.
-
-If confirmed: OGSI moves from BIN 3 (proposed) to BIN 2 (measured).
-If falsified: OGSI mechanism is ruled out at λ = {LAMBDA_OGSI}.
+To test the registered template, apply the actual survey response to
+both models, and compare their joint predictions with the measured
+ISW-galaxy cross-correlations and covariance. Agreement with this
+template would not establish its unique physical cause.
 """)
 
     # --- Connection to the refractivity model ---
     print("--- Connection to the Rubicon Structure ---\n")
-    print(f"  λ = {LAMBDA_OGSI} = the mass step Γ")
-    print(f"  (11/15)^11 = {(11/15)**11:.6f} ≈ Γ = 0.033 (0.05% off)")
-    print(f"  The ISW enhancement IS the refractivity made visible:")
-    print(f"  At each redshift, A(σ) - 1 = λ × σ(z)/σ(0) is the")
-    print(f"  structural refraction at that depth.")
-    print()
-    print(f"  The prediction is that the RESIDUAL between measured ISW")
-    print(f"  and ΛCDM ISW follows the cosmic star formation history")
-    print(f"  scaled by λ ≈ 0.03 = (11/15)^11.")
-    print()
-    print(f"  This connects the mass step (cosmological), the ISW")
-    print(f"  (CMB × large-scale structure), and the refractivity model")
-    print(f"  (the structure) through a single parameter derived from")
-    print(f"  the Pantheon+SH0ES dataset.")
+    print(f"  Adopted λ = {LAMBDA_OGSI}; mass-step magnitude |Γ| = 0.033 ± 0.010 mag.")
+    print(f"  (11/15)^11 = {(11/15)**11:.6f}; numerical proximity is not a derivation.")
+    print("  Excess = λ × σ(z)/σ(0) × (15/11)^z.")
 
     # Save results
     results = {
@@ -292,11 +256,12 @@ If falsified: OGSI mechanism is ruled out at λ = {LAMBDA_OGSI}.
         'omega_l': OMEGA_L,
         'total_enhancement_pct': total_delta,
         'bins': bin_results,
-        'prediction': f"ISW enhanced by {total_delta:.1f}% over ΛCDM, declining with z",
+        'prediction': f"ISW model excess of {total_delta:.1f}% over the baseline in the registered bins",
         'test_method': "ISW-galaxy cross-correlation tomography (Planck × DESI/SDSS)",
-        'falsification': f"If ISW matches ΛCDM within 1% across all bins, OGSI at λ={LAMBDA_OGSI} is falsified",
+        'falsification': "Joint comparison of both templates with survey response and covariance; a fixed percent alone does not establish rejection.",
     }
 
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
     with open(os.path.join(OUTPUT_DIR, "isw_prediction.json"), 'w') as f:
         json.dump(results, f, indent=2)
 

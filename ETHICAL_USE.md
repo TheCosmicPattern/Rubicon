@@ -22,7 +22,7 @@ Every statement in or about this repository belongs to one of four strictly sepa
 The single most important operational lesson from the `[7,4,3]` / `[8,4,4]` boundary is the sharp limit of internal self-correction:
 
 - **Within distance `d <= 1`:** Internal syndrome decoding recovers `112` of `112` single-bit flips (`[A4]`). Local self-checks are effective against isolated, single-factor faults.
-- **At distance `d >= 2`:** Internal decoding fails categorically. In `[7,4,3]`, `336` of `336` double-bit flips silently alias to a *different* codeword (`[A4-twin]`). In `[8,4,4]`, `112` states sit at distance `2` as detected-but-unroutable ties (`[C2-twin]`, e.g., `0x6F` tied across `4` codewords) where internal routing must halt rather than guess.
+- **Beyond the stated single-error budget:** Correction by these rules is no longer guaranteed. Exactly two changes have the following behavior; larger changes can produce different readings, including undetected valid codewords. In `[7,4,3]`, `336` of `336` double-bit flips silently alias to a *different* codeword (`[A4-twin]`). In `[8,4,4]`, `112` states sit at distance `2` as detected-but-unroutable ties (`[C2-twin]`, e.g., `0x6F` tied across `4` codewords) where internal routing must halt rather than guess.
 
 **Governance commitment:** Self-correcting mathematics must **never** be used to justify unsupervised autonomous AI, opaque automated decision systems, or self-policing institutions. Any system operating where compound faults, missing context, or structural blind spots (`d >= 2`) can occur must pair internal verification with **independent external human oversight**, explicit halt-on-tie behavior, and appealable human review.
 

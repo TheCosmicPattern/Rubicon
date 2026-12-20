@@ -12,7 +12,7 @@ Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6
 | At least 3 apart; 16 groups of 8; one flip returns, two never do | the same [A2, A3, A4] | `16 × 8 = 128`. `16 × 7 = 112` single flips. `16 × 21 = 336` double flips. A word two flips from a code word is not within one flip of it, so the one code word it is within one flip of (A3) is a different one. |
 | 168 symmetries | the same [A5] | Counted by trying all 5040 orderings. The first version's script printed this number as text. |
 | Not its own dual; the length-8 code is | the same [A7] | The dual of a code with 16 words of length 7 has `2^(7−4) = 8` words, so it cannot be the code. |
-| 192 holds for any three independent checks | the same [A8] | Each check fails on exactly half of the 128 words: `3 × 64 = 192`. |
+| 192 holds for any three independent checks | the same [A8] | Each nonzero check fails on exactly half the words: `3 × 64 = 192`. Independence is unnecessary for this sum. |
 | The zero directions are not the code | the same [A9] | `1111111` is in the code (its weight is 7, and each check reads 4 positions, an even number); as ordinary numbers each row of the matrix sums to 4, not 0. |
 | Every position can be moved to every other | the same [A10] | Follows from the group acting on the seven points of the plane of lines; computed, not argued. |
 | 7 lines in each family of faces on a torus | the same [A12, A13, A13-planes] | Each family covers every pair of labels once because the three differences and their negatives exhaust the six nonzero residues modulo seven. The [square tiling below](#why-the-fourteen-triangles-form-a-torus) identifies the surface from those same faces. |
@@ -20,6 +20,15 @@ Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6
 
 **Arbitrary retained positions and checks.** For a binary parity-check matrix $H$, let $S$ be the actual free positions, fix the other bits to $a$, and retain any collection of check rows $J$ with readings $b$. The relation is $H_{J,S}x=b-H_{J,S^c}a$. It admits nothing if the right side is outside the image; otherwise the exact fibre has $2^{|S|-\operatorname{rank}H_{J,S}}$ words, by rank–nullity. Any further linear target is determined on that fibre iff its row annihilates the restricted kernel. Thus holding a position zero, leaving a check unread, and supplying a check reading of zero are different operations even when some total count agrees. The finite code's actual incidence supplies the rank; neither the count of checked positions nor the count of check rows alone supplies it. This general algebraic proof extends the A14 comparison without treating the unused positions as absent from every scene.
 
+
+### What the weight of the check reading identifies
+
+Let the actual free bits be uniform on an affine space, parametrized by $u\in\mathbb F_2^d$. Each retained check becomes $a_j(u)+b_j$ in $\mathbb F_2$; let $W$ be the ordinary integer sum of those bits. Write $c$ for the count of constant-one checks and $m_{a,b}$ for the multiplicity of each nonzero form $a$ with offset $b$. Then
+$$
+\mathbb E W=c+\tfrac12\sum_{a\ne0}(m_{a,0}+m_{a,1}),\qquad
+\operatorname{Var} W=\tfrac14\sum_{a\ne0}(m_{a,0}-m_{a,1})^2.
+$$
+Indeed, $W-\mathbb E W=-\frac12\sum_{a\ne0}(m_{a,0}-m_{a,1})(-1)^{a(u)}$. Distinct nonzero characters are orthogonal on the actual free space. The variance retains the squared imbalances of repeated restricted checks; a check and its complement cancel in the centered weight. Three identical nonzero checks have the same mean and total as three distinct nonzero checks but variance $9/4$ instead of $3/4$. Three distinct checks can still have a higher joint dependence (e.g. $a,b,a+b$); neither moment determines the complete distribution. The [syndrome distribution](#what-the-complete-syndrome-distribution-identifies-about-independent-faults) supplies a different reading when the participants are independent faults rather than uniform free source bits.
 
 ### Why the fourteen triangles form a torus
 
@@ -43,6 +52,19 @@ Indeed, the column $h$ contributes in all $2^{s-1}$ numerator terms and none in 
 In the seven-column Hamming scene all columns are distinct and nonzero. If every $p_j<1/2$, then $U=0$, $v=0$ and the products each have one factor: the full syndrome law identifies all seven individual rates. It does not identify the actual fault on one occurrence, nor justify independence in a physical device. The [Fock syndrome calculation](https://github.com/TheCosmicPattern/notes/blob/main/notes/E2_BOSE_FERMI_LETTER_BRIEF.md) supplies the same character relation for its independent geometric occupations, with a different source of the attenuation factors. Here their sign and zero are allowed to participate rather than supplying an a priori bias restriction.
 
 ## The measurements
+
+### What the registered redshift expression actually implies
+
+The calculator specifies the fractional excess
+$$ f(z)=0.03\,\frac{S(z)}{S(0)}(15/11)^z,\qquad
+S(z)=\frac{0.015(1+z)^{-1.3}}{1+((1+z)/2.9)^{5.6}}. $$
+The latter is its star-formation fit divided by $(1+z)^4$ (see [Madau & Dickinson, 2014](https://doi.org/10.1146/annurev-astro-081811-125615)); the exponential factor and its interpretation are additional model choices. With $t=1+z$, $q=(t/2.9)^{5.6}/(1+(t/2.9)^{5.6})$,
+$$ (\log f)'=\log(15/11)-(1.3+5.6q)/t. $$
+For $1\le t\le2.9$ the subtracted term is at least $1.3/2.9>4/11>\log(15/11)$; for $2.9\le t\le11$ it is at least $4.1/11>4/11$. For $t\ge11$, $q>0.9$ and the derivative of the subtracted term has numerator $5.6^2q(1-q)-(1.3+5.6q)<0$ and denominator $t^2$. The term decreases strictly to zero, so the log slope crosses zero exactly once. The continued formula has a unique minimum near $z=21.2467$ followed by an increase without bound as $z\to\infty$. This is a deduction about the expression, not an empirical extrapolation of the fit.
+
+For a nonnegative bin response $w$ and positive baseline kernel $K$, the model excess is $\int wKf/\int wK$ whenever the denominator is positive. It lies within the range of $f$ on that support, and the nonoverlapping registered bins inherit its decrease. A signed correlation estimator need not preserve this implication. An observational test compares the templates under the same actual response and covariance.
+
+
 
 **HELD, 2026-12-01 (author's review).** B2 to B5 and B7-twin judge each row on its own and score it against numbers drawn as independent, in floating point. That leaves out the scene the rows share (the base 11/15 carries both the mass step, B5, and the H0 tension, B6; the two H0 uncertainties belong to that tension; matter density and the baryon ratio share Omega_m), and it rounds each row before relating it, so the differences carried into every later comparison are rounding, not structure. These lines are a record of what was run, not verdicts. The arithmetic of B1, B1-fix, B6 and the five measured values of B7 stands. The corrections come from the line's own corrected state, with the scene carried exactly, not from these figures.
 
