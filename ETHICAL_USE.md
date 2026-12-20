@@ -24,6 +24,19 @@ The single most important operational lesson from the `[7,4,3]` / `[8,4,4]` boun
 - **Within distance `d <= 1`:** Internal syndrome decoding recovers `112` of `112` single-bit flips (`[A4]`). Local self-checks are effective against isolated, single-factor faults.
 - **Beyond the stated single-error budget:** Correction by these rules is no longer guaranteed. Exactly two changes have the following behavior; larger changes can produce different readings, including undetected valid codewords. In `[7,4,3]`, `336` of `336` double-bit flips silently alias to a *different* codeword (`[A4-twin]`). In `[8,4,4]`, `112` states sit at distance `2` as detected-but-unroutable ties (`[C2-twin]`, e.g., `0x6F` tied across `4` codewords) where internal routing must halt rather than guess.
 
+### What does unanimity tell a reviewer?
+
+Suppose an odd number of reviewers vote on the same yes-or-no claim. A shared error occurs with probability $p$. Each reviewer also has an independent error with probability $r$, independent of the shared error. The working investigation compares two ways these errors can interact. Write $T$ for the chance that a majority of the independent votes are wrong.
+
+| What happens on a shared error? | Majority wrong | Unanimous and wrong | Unanimous and right |
+|---|---|---|---|
+| Every vote is wrong. Without that error, votes are independent. | $p+(1-p)T$ | $p+(1-p)r^N$ | $(1-p)(1-r)^N$ |
+| Everyone starts with the same wrong verdict. Each reviewer can independently reverse that verdict. | $p+(1-2p)T$ | $p(1-r)^N+(1-p)r^N$ | $(1-p)(1-r)^N+pr^N$ |
+
+Here $N$ is the number of reviewers. Condition on unanimity by dividing the “unanimous and wrong” column by the sum of the last two columns. At $p=0.1$ and $r=0.2$, a single verdict has error probability 28% in the first model and 26% in the second. With five unanimous votes those probabilities are 25.38% and 10.08%. As $N$ grows, for $0<p<1$ and $0<r<1/2$, both majority error rates approach $p$. Among unanimous verdicts, the first error rate approaches one because the shared failure always produces unanimity. The second approaches $p$ because unanimous reversals become rare relative to unanimous retentions. Evidence about how reviewers reached their verdicts matters even when every vote agrees.
+
+A separate check has its own denominator. A check accepting 2% of the wrong submissions in the first one-vote example admits $0.28\times0.02=0.0056$ wrong results per submission. To keep that quantity below 0.1 the conditional acceptance rate for wrong submissions must be below $0.1/0.28=5/14$. Estimating the fraction wrong *among accepted results* also requires the number of correct admissions. When reviewing a proof, try a case the specification accepts even though the intended claim fails.
+
 **Governance commitment:** Self-correcting mathematics must **never** be used to justify unsupervised autonomous AI, opaque automated decision systems, or self-policing institutions. Any system operating where compound faults, missing context, or structural blind spots (`d >= 2`) can occur must pair internal verification with **independent external human oversight**, explicit halt-on-tie behavior, and appealable human review.
 
 ---
