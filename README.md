@@ -6,13 +6,15 @@ Exact finite-code experiments in positional Hamming codes, parity, numerical mag
 
 A complete collection of syndrome probabilities can [discern erased character readings and retained fault-rate products](CHECKED.md#what-the-complete-syndrome-distribution-identifies-about-independent-faults), even when individual fault rates remain indistinguishable. This is useful in [memory fault calibration](https://github.com/TheCosmicPattern/kernels/blob/main/docs/bf16_secded_inplace.md#what-recorded-fault-syndromes-can-calibrate) and [weighted Boolean witness counts](https://github.com/TheCosmicPattern/p-vs-np/blob/main/SCENE.md#retain-the-simultaneous-accepted-witnesses-in-an-affine-contraction) under their actual independence hypotheses.
 
-Run `python3 -I verify_rubicon.py` for the `C4` chart witness and its failing twin, alongside the `C3` magnitude distinction. The [exact core](CHECKED.md), [physical interpretations](HORIZON_AND_EVERSION.md), [human governance](ETHICAL_USE.md), and [March corrections](CHANGES.md) retain their separate evidence. A finite code proves the stated finite relations; its physical and ethical applications require their own grounds.
+The verifier includes the `C4` chart witness and its failing twin, alongside the `C3` magnitude distinction. The [exact core](CHECKED.md), [physical interpretations](HORIZON_AND_EVERSION.md), [human governance](ETHICAL_USE.md), and [March corrections](CHANGES.md) retain their separate evidence. A finite code proves the stated finite relations; its physical and ethical applications require their own grounds.
 
 ```bash
 python3 -I verify_rubicon.py
 ```
 
 One file, standard library only. It exits non-zero if any of the 40 statements or their failing twins break.
+
+<a id="files"></a>
 
 ## Four layers
 
@@ -50,7 +52,7 @@ Over the months following March 2026, the line separated these layers itself. Th
 | at least 3 apart | and the XOR of two is another | A2 |
 | 16 groups of 8 | every word is within one flip of exactly one of the sixteen | A3 |
 | one flip returns | 112 of 112 | A4 |
-| two flips never do | 336 of 336 land on a different word | A4-twin |
+| two flips never recover the original under one-error decoding | all 336 received words decode to a different codeword | A4-twin |
 | 168 symmetries | counted among all 5,040 permutations | A5 |
 | self-dual at length 8 | `[7,4,3]` has an 8-word dual; adding overall parity gives self-dual `[8,4,4]` | A7, A7-repair |
 | 7 lines, 14 triangles | Fano plane `PG(2,2)` and its two-plane 14-triangle closed surface (`7 − 21 + 14 = 0`) | A12, A13 |
@@ -73,7 +75,7 @@ Over the months following March 2026, the line separated these layers itself. Th
 
 ## Where the matured branches now live
 
-Rather than packing unrelated claims under one roof, each branch of the work now ships independently at its own mathematical footing under `TheCosmicPattern`:
+These investigations use their own definitions and evidence, and retain meaningful relations with the finite code:
 
 - **Exact residual calculus & carrier-bias law:** [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) (zero-dependency exact integer/rational verification library and formal Lean 4 kernel).
 - **Single-header C99 BF16 kernels, exact dot products & SECDED:** [`kernels`](https://github.com/TheCosmicPattern/kernels).
@@ -84,21 +86,6 @@ Rather than packing unrelated claims under one roof, each branch of the work now
 - **An outside Lean 4 formalization this account follows and comments on:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo), a fork whose history is its contributors'.
 - **Unified monograph:** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) (self-standing monograph, seven standalone LaTeX extracts, and `147`-theorem Lean 4 kernel).
 - **Not yet public:** a Frisch–Waugh–Lovell note on the supernova host-mass step, kept separate from the finite-code claims.
-
-## Files
-
-| File | Purpose |
-| :--- | :--- |
-| [`verify_rubicon.py`](verify_rubicon.py) | 40 exact statements and failing twins covering Sections A, B, and C, with `-O` / `PYTHONOPTIMIZE` refusal guard |
-| [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md) | Three-tier separation of horizon geometry, measured multi-station tracking data, and bowled-evert conceptual framing |
-| [`ETHICAL_USE.md`](ETHICAL_USE.md) | Four-level epistemic separation, `d <= 1` vs. `d >= 2` governance boundary, five explicit refusals, and future concerns |
-| [`CHANGES.md`](CHANGES.md) | The March 2026 paper, statement by statement (kept, corrected, bounded, open, withdrawn), plus the Pillar-6 rebuild record |
-| [`CHECKED.md`](CHECKED.md) | Exact verification runs, refusal-gate checks, hand checks, and what remains open |
-| [`isw_prediction.py`](isw_prediction.py) | The prediction of 18 March 2026, unchanged as registered |
-| [`NOTICE`](NOTICE) | Defensive public prior-art disclosure (anti-monopolization notice aligned with The Unlicense) |
-| [`ACCESSIBILITY.md`](ACCESSIBILITY.md) | Plain-language, sensory/cognitive/economic access, and stdlib-only reproduction commitments |
-| [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md) | Accountable stewardship, mathematical lineage, and independent relational knowledge traditions |
-| [`LICENSE`](LICENSE) | Public domain dedication (The Unlicense) |
 
 ## Licence and how this was made
 
