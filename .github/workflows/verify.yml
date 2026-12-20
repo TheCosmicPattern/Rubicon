@@ -49,6 +49,9 @@ jobs:
           for row, value in zip(bins, expected):
               assert math.isclose(row["enhancement_pct"], value, rel_tol=0, abs_tol=1e-7)
           assert math.isclose(report["total_enhancement_pct"], 1.67420226, rel_tol=0, abs_tol=1e-7)
+          weighted = sum(row["lcdm"] * row["enhancement_pct"] for row in bins) / sum(row["lcdm"] for row in bins)
+          assert math.isclose(weighted, report["total_enhancement_pct"], abs_tol=1e-12)
+          assert round(sum(expected) / len(expected), 1) == 1.3
           PY
       - name: No compiled file is tracked
         run: |

@@ -25,10 +25,10 @@ OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "experimen
 # ===================================================================
 # ds² = -A²(σ)c²dt² + a²(t)dx²
 # A(σ) = 1 + λσ
-# λ ≈ 0.03 (from Pantheon+SH0ES mass step, 3.4σ detection)
+# The registered model adopts λ = 0.03 by comparison with a mass step in magnitudes.
 # σ = sSFR × m* / ρ_CMB (entropy production density)
 
-LAMBDA_OGSI = 0.03  # From Γ = -0.033 ± 0.010 mag
+LAMBDA_OGSI = 0.03
 
 # Cosmological parameters (Pantheon+ best fit)
 OMEGA_M = 0.32
@@ -120,10 +120,7 @@ def isw_kernel_lcdm(z):
     ΛCDM ISW kernel (unnormalized).
     Proportional to the rate of change of the gravitational potential.
     """
-    # dΦ/dt ∝ f(Ω_Λ) × H(z)
-    # The ISW effect is strongest during matter→DE transition
     om = Omega_matter_z(z)
-    ol = Omega_Lambda_z(z)
     # ISW kernel ∝ (1 - f) × H where f ≈ Ω_m^0.55 is the growth rate
     f_growth = om**0.55
     return (1 - f_growth) * math.sqrt(H_ratio_squared(z)) * growth_factor(z)
@@ -227,15 +224,10 @@ def compute_isw_prediction():
     print("=" * 70)
 
     print(f"""
-OGSI predicts the ISW signal is enhanced by {total_delta:.1f}% relative to ΛCDM.
-
-The enhancement profile follows σ(z):
-  - Strongest at LOW redshift (z < 0.5): +{bin_results[0]['enhancement_pct']:.2f}%
-  - Intermediate (z = 0.5-1.0):          +{bin_results[1]['enhancement_pct']:.2f}%
-  - Weakening toward cosmic noon (z > 1): +{bin_results[2]['enhancement_pct']:.2f}%
-  - Minimal at high redshift (z > 2):     +{bin_results[4]['enhancement_pct']:.2f}%
-
-ΛCDM predicts NONE of this enhancement.
+Across the five bins above, the integrated model kernel exceeds the ΛCDM
+baseline by {total_delta:.1f}%. Each bin contributes in proportion to its
+integrated baseline. Giving the five bin percentages equal weight would
+instead yield {sum(b['enhancement_pct'] for b in bin_results)/len(bin_results):.1f}%.
 
 The fractional excess decreases throughout the five registered bins.
 Continued mathematically, it has a unique minimum near z=21.247 before

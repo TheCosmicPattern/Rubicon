@@ -85,7 +85,7 @@ this page takes further.
 | A paper carrying a personal name on its first page | not carried into this repository; the corrected text is in this repository's pages |
 | `experiment_corrected.py`, with the row-scoring fault and an uninformative test | replaced by section B of `verify_rubicon.py` |
 | `rubicon_physics_derivation.py`, which needed a third-party package and printed several results as text | replaced by section A of `verify_rubicon.py`, standard library only, every result computed |
-| `isw_prediction.py` | the registered prediction; kept unchanged, as the record of what was predicted |
+| `isw_prediction.py` | reproduces the five registered bin integrals. The current report gives the sample counts and explains how the baseline weights each bin. The [original script and numerical comparison](CHECKED.md#what-the-registered-redshift-expression-actually-implies) preserve the registration. |
 | `run_isw_test_v10_signed.py`, which did not run | not carried; its five measured values are in `verify_rubicon.py` [B7] |
 | The paper's appendix, which printed a different version of the first script and repeated blocks of the third out of order | not carried |
 
