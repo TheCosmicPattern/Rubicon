@@ -54,7 +54,7 @@ Over the months following March 2026, the line separated these layers itself. Th
 | at least 3 apart | and the XOR of two is another | A2 |
 | 16 groups of 8 | every word is within one flip of exactly one of the sixteen | A3 |
 | one flip returns | 112 of 112 | A4 |
-| two flips never recover the original under one-error decoding | all 336 received words decode to a different codeword | A4-twin |
+| two flips under one-error decoding | all 336 source-and-flip trials decode to another codeword. They produce 112 distinct received words, each from three possible sources | A4-twin |
 | 168 symmetries | counted among all 5,040 permutations | A5 |
 | self-dual at length 8 | `[7,4,3]` has an 8-word dual; adding overall parity gives self-dual `[8,4,4]` | A7, A7-repair |
 | 7 lines, 14 triangles | Fano plane `PG(2,2)` and its two-plane 14-triangle closed surface (`7 − 21 + 14 = 0`) | A12, A13 |

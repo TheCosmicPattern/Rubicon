@@ -48,7 +48,7 @@ moves strictly inside `ker(q)`. What looks fixed from one lift is revealed as fr
 The binary `[7,4,3]` Hamming code partitions all `128` seven-bit words into `16` disjoint balls of `8` words (`[A1, A3]`), with minimum distance `3` (`[A2]`):
 
 - **Inside the return radius (`d = 1`):** `112` of `112` single-bit flips return uniquely to their source codeword (`[A4]`).
-- **Crossing the Voronoi boundary (`d = 2`):** `336` of `336` double-bit flips cross into the ball of a *different* codeword and silently alias to the wrong word (`[A4-twin]`). Internal syndrome decoding reports a clean correction even though it has moved the state further from its origin.
+- **Two flips in seven positions:** Each of the sixteen source words admits 21 choices of flipped positions. The 336 trials produce 112 received words, each at distance two from three possible sources. A one-error decoder chooses a fourth word at distance one (`[A4-twin]`).
 - **Adding the 8th parity bit (`[8,4,4]`):** Extending `[7,4,3]` by one overall parity bit yields the self-dual `[8,4,4]` code of minimum distance `4` (`[A7-repair]`). Over all `256` eight-bit states (`[C2]`):
   - `16` states sit at distance `0` (exact codewords),
   - `128` states sit at distance `1` (uniquely routable single-bit displacements),
@@ -123,4 +123,4 @@ When multiple independent readers or stations pool their retained kernel residua
 
 ### Governance and AI–human parallel
 
-The same single-vantage illusion drives institutional and AI–human governance failures. When an organization or an automated system mistakes its single-camera projection and internal consistency checks for whole-scene mastery, it assumes every discrepancy sits within its self-correction radius (`d <= 1`). Once a real-world failure crosses the `d = 2` horizon, internal self-correction does not restore accuracy—it either silently aliases onto a plausible-looking wrong state (`[A4-twin]`) or stalls at an unresolvable tie (`[C2-twin]`). Detecting and resolving horizon crossings requires independent external readers, which is the starting point of [`ETHICAL_USE.md`](ETHICAL_USE.md).
+The additional parity check in the eight-bit code detects every two-flip crossing. Across its 448 trials, each of the 112 received words at distance two has four possible sources. Identifying the source requires evidence that distinguishes those four. Independent review of decisions made from such observations is discussed in [ETHICAL_USE.md](ETHICAL_USE.md).
