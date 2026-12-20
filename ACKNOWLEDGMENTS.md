@@ -8,10 +8,10 @@ Mathematical clarity and responsible governance are cumulative, collective pract
 
 The exact results verified in [`verify_rubicon.py`](verify_rubicon.py) and the falsification standards applied in [`CHANGES.md`](CHANGES.md) build directly on established scholarship:
 
-- **Richard W. Hamming (1950)** — Error-detecting and error-correcting binary codes, minimum-distance packing, and single-error correction (`[7,4,3]`) / double-error detection (`[8,4,4]`).
+- **Richard W. Hamming (1950)** developed the binary codes used here. The seven-bit code corrects a single error. The extra parity bit lets the decoder distinguish a double error from a single one when at most two bits change. [Error Detecting and Error Correcting Codes](https://doi.org/10.1002/j.1538-7305.1950.tb00463.x)
 - **Gino Fano (1892)** — The finite projective plane `PG(2,2)` of 7 points and 7 lines.
-- **Percy John Heawood (1890)** — The 7-vertex, 21-edge, 14-triangle minimal triangulation of the torus (`7 - 21 + 14 = 0`).
-- **Karl Popper and Imre Lakatos** — Explicit falsification criteria, distinction between pre-registered predictions and post-hoc accommodation, and honest accounting of degenerating versus progressive revisions.
+- **Percy John Heawood (1890)** exhibited a map on the torus with seven mutually adjacent regions. Here the seven labels are vertices. The proof accompanying check A13 shows how the fourteen triangles with those labels tile a torus. [Heawood’s map, reproduced](https://www2.math.ethz.ch/EMIS/journals/SLC/wpapers/FPSAC2024/15.pdf) · [Proof from the face labels](CHECKED.md#why-the-fourteen-triangles-form-a-torus)
+- **Karl Popper and Imre Lakatos** supplied the methodological background in falsifiability and progressive or degenerating research programmes. The predictions, dates and decisions about individual claims belong to this investigation. [Record of revisions](CHANGES.md)
 
 ## Independent Relational and Structural Knowledge Traditions
 

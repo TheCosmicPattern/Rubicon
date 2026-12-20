@@ -15,11 +15,17 @@ Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6
 | 192 holds for any three independent checks | the same [A8] | Each check fails on exactly half of the 128 words: `3 × 64 = 192`. |
 | The zero directions are not the code | the same [A9] | `1111111` is in the code (its weight is 7, and each check reads 4 positions, an even number); as ordinary numbers each row of the matrix sums to 4, not 0. |
 | Every position can be moved to every other | the same [A10] | Follows from the group acting on the seven points of the plane of lines; computed, not argued. |
-| 7 lines; a closed surface of 14 triangles, which are two planes | the same [A12, A13, A13-planes] | The 14 triangles are `{i, i+1, i+3}` and `{i, i+2, i+3}` modulo 7. `7 − 21 + 14 = 0`. Each seven is a plane because its differences 1, 2, 3 and their negatives cover every nonzero residue once. That the surface is a torus is Heawood's classical result, quoted. |
+| 7 lines in each family of faces on a torus | the same [A12, A13, A13-planes] | Each family covers every pair of labels once because the three differences and their negatives exhaust the six nonzero residues modulo seven. The [square tiling below](#why-the-fourteen-triangles-form-a-torus) identifies the surface from those same faces. |
 | The length-7 code inside the length-15 code | the same [A14, A14-twin] | Holding the eight top-bit positions at zero leaves the columns 1 to 7, rank 3 and 16 codewords. Leaving the top check unread instead leaves all 15 positions, rank 3 and 4096 words. Retaining all four checks on all 15 gives 2048. |
 
 **Arbitrary retained positions and checks.** For a binary parity-check matrix $H$, let $S$ be the actual free positions, fix the other bits to $a$, and retain any collection of check rows $J$ with readings $b$. The relation is $H_{J,S}x=b-H_{J,S^c}a$. It admits nothing if the right side is outside the image; otherwise the exact fibre has $2^{|S|-\operatorname{rank}H_{J,S}}$ words, by rank–nullity. Any further linear target is determined on that fibre iff its row annihilates the restricted kernel. Thus holding a position zero, leaving a check unread, and supplying a check reading of zero are different operations even when some total count agrees. The finite code's actual incidence supplies the rank; neither the count of checked positions nor the count of check rows alone supplies it. This general algebraic proof extends the A14 comparison without treating the unused positions as absent from every scene.
 
+
+### Why the fourteen triangles form a torus
+
+Draw the integer square grid with a diagonal from the lower left to the upper right in every square. Give vertex `(x,y)` the label `x + 2y` modulo seven. In a square whose lower left label is `i`, the triangles have labels `{i,i+1,i+3}` and `{i,i+2,i+3}`. These are exactly the faces in A13.
+
+Two vertices have the same label precisely when their difference is an integer combination of `(7,0)` and `(-2,1)`. Identifying by these translations glues each side of a parallelogram to its opposite by translation, forming a torus. Its seven square classes give fourteen distinct triangles. Seven vertices are minimal for a simplicial triangulation of a torus: each edge borders two triangles, so `3F = 2E`; Euler’s formula then gives `E = 3V`. At most `V(V−1)/2` edges can join distinct vertex pairs, hence `V ≥ 7`.
 
 ## What the complete syndrome distribution identifies about independent faults
 
