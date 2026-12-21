@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every statement of the published version of The Rubicon that can be computed, computed.
+"""Check the finite code, replay the March numerical comparisons and test the registered model.
 
 The published version (March 2026; "the first version" below, in either of
 its two public copies) made three kinds of statement about
@@ -7,13 +7,12 @@ the binary Hamming code of length 7 and about nineteen published measurements:
 facts about the code, physical readings of those facts, and numerical matches
 between code ratios and measurements. This program asserts the first kind,
 each with the nearest case in which it is false (its twin), and recomputes
-the third kind with the question the first version did not ask: how well does
-the same recipe fit numbers that mean nothing?
+the numerical comparisons under explicit assumptions about sampling and selection.
 
     python3 verify_rubicon.py
 
 Standard library only. Integers and exact fractions for everything about the
-code; floating point only where a measurement with an error bar is compared.
+code. The numerical comparisons, simulations and model predictions use floating point.
 """
 from fractions import Fraction
 from itertools import combinations, permutations, product
@@ -279,10 +278,10 @@ for _ in range(trials):
     hits += sum(pick) / 17 <= power_avg
 p_fixed = hits / trials
 ok("B3", 3.0 < typical < 5.0 and p_fixed < 0.001,
-   f"a number that means nothing, anywhere from 1e-10 to 200, is matched by the menu to within {typical:.2f}% "
+   f"a log-uniform draw between 1e-10 and 200 is matched by the menu to within {typical:.2f}% "
    f"half the time and to within {sample[int(len(sample) * 0.9)]:.2f}% nine times in ten; the seventeen rows average "
-   f"{power_avg:.2f}%. Seventeen meaningless numbers did that well in {hits} of {trials} trials. So IF the seventeen "
-   "quantities were fixed before anything was fitted, the match is not chance")
+   f"{power_avg:.2f}%. In {hits} of {trials} simulated trials, seventeen draws did at least as well. "
+   "This frequency is conditional on the stated sampling model.")
 
 
 def p_screened(k):
@@ -296,8 +295,8 @@ def p_screened(k):
 
 p25, p30, p40 = p_screened(25), p_screened(30), p_screened(40)
 ok("B4", p_fixed < 0.01 < p30 < p40,
-   f"BOUNDED: the match is unlikely by chance only if the seventeen quantities were fixed before any fitting. "
-   f"If they are the best seventeen of 25, 30 or 40 quantities looked at, the chance is {p25:.2f}, {p30:.2f}, {p40:.2f}. "
+   f"BOUNDED: keeping the best seventeen of 25, 30 or 40 draws gives simulated frequencies "
+   f"{p25:.2f}, {p30:.2f}, {p40:.2f}. "
    "The first version keeps no record of how many were looked at, so its 'p < 0.00001' and '9.3 sigma' cannot be stated")
 
 root_lo, root_hi = 0.023 ** (1 / 11), 0.043 ** (1 / 11)
@@ -316,13 +315,17 @@ ISW = [(1.1521e-05, 5.5569e-05), (-2.8673e-06, 7.0982e-05), (-8.8624e-06, 7.3278
        (-3.0645e-06, 6.6477e-05), (-1.5830e-06, 6.3911e-05)]
 snr = [a / e for a, e in ISW]
 chi2_null = sum(s * s for s in snr)
-ok("B7", max(abs(s) for s in snr) < 0.25 and chi2_null < 0.1,
+hundredths = [round(100 * value) for value in snr]
+lower = sum(max(0, 2 * abs(n) - 1)**2 for n in hundredths) / 40000
+upper = sum((2 * abs(n) + 1)**2 for n in hundredths) / 40000
+ok("B7", hundredths == [21, -4, -12, -5, -2] and round(chi2_null, 3) == 0.062
+   and 0.052 < lower <= chi2_null <= upper and sum(n*n for n in hundredths) == 630,
    f"OUTCOME: the five measured cross-correlations are {', '.join(f'{s:+.2f}' for s in snr)} of their own errors; "
-   f"against no signal at all, chi-squared is {chi2_null:.3f} for five bins. The data neither confirm nor refute "
-   "the prediction registered on 18 March 2026 (an enhancement, positive in every bin)")
+   f"the sum of their squared standardized amplitudes is {chi2_null:.3f}. "
+   "Testing the registered signal jointly requires the survey response and covariance across bins.")
 ok("B7-twin", sum(1 for s in snr if s < 0) == 4,
    "BOUNDED: twin: four of the five signs are negative, which the later 'sign flip at z = 0.5' reading was written "
-   "to match after the signs were seen (its own file states them); signs of values this far inside their errors carry no information")
+   "to match after the signs were seen. Counting those same signs cannot independently validate that model.")
 
 # --------------------------------------------------------------------------
 # C. What the line developed after March 2026 (all exact integer arithmetic,

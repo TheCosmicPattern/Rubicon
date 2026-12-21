@@ -83,7 +83,7 @@ The signal table reports a different quantity from the bin table. At $z=0.5$, th
 | Every assignment is the menu's best fit | the same [B2] | The menu is the first version's own, as the earlier copy's appendix lists it: its six bases and whole exponents from −80 to 80 (a negative exponent is the inverted base). |
 | Meaningless numbers and the menu; the screening probabilities | the same [B3, B4] | Seeded, so the figures repeat exactly. The meaningless numbers are drawn evenly in logarithm between `1e-10` and `200`, the range the nineteen rows span. A different range changes the figures; the earlier audit reports the same conclusion with nearly the same figures (0.06, 0.26 and 0.75 for 25, 30 and 40); its program was not read here. |
 | The eleventh root of the mass step | the same [B5] | `0.033 ± 0.010` is the published value the first version cites. `0.023^(1/11) = 0.7097`, `0.043^(1/11) = 0.7512`. |
-| The five cross-correlations | the same [B7] | The five amplitudes and errors are the ones the first version's own script carried as its measured values. They were **not** remeasured: that needs about 50 GB of survey data. `0.207² + 0.040² + 0.121² + 0.046² + 0.025² = 0.062`. |
+| The five cross-correlations | the same [B7] | Each amplitude is divided by its quoted error. Squaring and summing the five unrounded ratios gives 0.062 to three decimal places. Squaring the displayed hundredths gives 0.063 instead. This is the diagonal statistic. A joint comparison with a predicted signal needs its five survey responses and the covariance of the bins. The amplitudes and errors are those recorded in the original script. |
 
 ## Post-March synthesis (exact integer arithmetic)
 
