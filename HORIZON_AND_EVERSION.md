@@ -103,11 +103,13 @@ Comparing a single-station 1D Parker-spiral radial projection against multi-stat
 
 Across heliographic latitude, the Ulysses five-zone latitude scan (`-80.2°` to `+80.2°`) measures a polar-to-equatorial solar-wind speed ratio of `1.8343`. Together, the radial ladder and latitude scan show how projecting outward from one ecliptic station misses large multi-dimensional structure that only multi-station, off-ecliptic co-change measurements resolve.
 
-### 3. Moved-instrument methodological principle
+<a id="3-moved-instrument-methodological-principle"></a>
 
-Any physical instrument retains calibration scales (clock rates, baseline lengths, spectral responses) established in its fabrication frame. When an instrument is moved across environments, or when an analytical model rescales a region's metric, a gradient term enters the measurement chain. Good metrology requires auditing that instrument-frame gradient before attributing a residual drift solely to the distant target.
+### 3. What can drift when the instrument moves?
 
-**Explicit epistemic boundary:** This is a general methodological audit principle. It **does not claim** that any specific published astrophysical, heliospheric, or cosmological anomaly is an instrument artifact.
+Suppose the reading at each station is $y=gq+b$, where $q$ is the quantity being measured, $g$ is the instrument's gain and $b$ its offset. A reading of 5 can mean $q=5$ with gain 1 and offset 0, or $q=2$ with gain 2 and offset 1. Knowing that the instrument moved leaves both calibrations possible. Even a change of units can alter the numerical gain while preserving every reading: replacing $q$ by $cq$ for a fixed $c>0$ replaces $g$ by $g/c$.
+
+Two distinct known reference levels measured under the same gain and offset can resolve the ambiguity. If reference levels 0 and 2 give readings 1 and 5, the offset is 1 and the gain is 2. At that station a target reading of 5 corresponds to 2. A single reference at level 0 would establish only the offset. With stable gain and offset there is no calibration contribution to the change between stations. Applying this argument to a mission requires its instrument response and calibration records.
 
 ---
 
