@@ -1,12 +1,12 @@
 # Rubicon — `[7,4,3]` / `[8,4,4]` Exact Codes, Chart Interoperability & Epistemic Boundaries
 
-> **Location:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › Scale I (Bit & Register) › **`Rubicon`** · **Resolution:** Finite-Code Verifier & Epistemic Boundary · **Mode:** Audit & Reconcile · **Peers:** [`kernels`](https://github.com/TheCosmicPattern/kernels) (`bf16_secded_inplace` & `C3` postmortem) · [`p-vs-np`](https://github.com/TheCosmicPattern/p-vs-np) (weighted witnesses) · [`axioms`](https://github.com/TheCosmicPattern/axioms) (`C4`) · [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens) · [`dossiers`](https://github.com/TheCosmicPattern/dossiers)
+> **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [Scene Atlas: Changing participants](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#what-can-persist-through-a-change-of-participants) › **`Rubicon`** · [`CHECKED.md`](CHECKED.md) · [`CHANGES.md`](CHANGES.md) · [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md) · [`ETHICAL_USE.md`](ETHICAL_USE.md) · Peers: [`kernels`](https://github.com/TheCosmicPattern/kernels) · [`p-vs-np`](https://github.com/TheCosmicPattern/p-vs-np) · [`axioms`](https://github.com/TheCosmicPattern/axioms) · [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens) · [`dossiers`](https://github.com/TheCosmicPattern/dossiers)
 
-**Conflating two charts of the exact same `[7,4,3]` Hamming code drops agreement to `16/128` words — carrying the position map restores `128/128` — while finite code arithmetic stays strictly bounded apart from physical interpretation and human governance.** Inside [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern)'s 16-repository loop, `Rubicon` isolates what holds unconditionally in exact finite arithmetic (`verify_rubicon.py`), records transparent statement-by-statement corrections to the March 2026 drafts (`CHANGES.md`), and maintains four explicit epistemic tiers (`CHECKED.md`, `HORIZON_AND_EVERSION.md`, `ETHICAL_USE.md`).
+**Two descriptions of the same `[7,4,3]` Hamming code agree on only `16/128` inputs when their bit positions are conflated — carrying the explicit position map restores `128/128`.** Exact finite-code experiments in positional Hamming codes, parity, numerical magnitude, and chart transformations: a codeword, its address, and the magnitude assigned to that address are distinct readings. Separates what stands in exact finite arithmetic (`verify_rubicon.py`, `CHECKED.md`) strictly apart from physical interpretation (`HORIZON_AND_EVERSION.md`), human governance (`ETHICAL_USE.md`), and statement-by-statement March 2026 corrections (`CHANGES.md`).
 
 ---
 
-## Headline Findings
+## Outstanding Findings
 
 Every finite-code statement below is verified with failing twins by `python3 -I verify_rubicon.py` (Python stdlib only, refuses `-O`); finite codes establish finite relations only — physical and ethical applications require their own grounds:
 
