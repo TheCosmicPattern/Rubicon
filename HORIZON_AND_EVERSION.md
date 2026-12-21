@@ -105,6 +105,8 @@ The historical five-zone Ulysses reduction reports a polar-to-equatorial speed r
 
 For each record, speed is the magnitude of its three velocity components. The median speeds are 763.21 km/s below −60°, 423.10 km/s from −20° inclusive to +20° exclusive, and 783.16 km/s at or above +60°. The mean of the two polar medians divided by the equatorial median is **1.827417**. Moving the time-window crossings to −75° and +75° keeps the same latitude zones and equatorial median, admits 9,635 hours, and yields **1.832983**. Both windows show faster polar wind. Neither reproduces the historical selection.
 
+Do the two instruments cover those same hours? Match the plasma timestamp 01:30 to decimal hour 1.5 in the [1994 magnetic archive](https://spdf.gsfc.nasa.gov/pub/data/ulysses/mag/interplanetary/hour/ulymaghr_1994.asc), retaining the date. Use the same convention in [1995](https://spdf.gsfc.nasa.gov/pub/data/ulysses/mag/interplanetary/hour/ulymaghr_1995.asc), with positive vector count and field magnitude. All 8,000 usable plasma hours in the 80° window have magnetic observations. Rounding to the nearest even hour instead puts both 01:30 and 02:30 at 02 and reports only 3,999 matches. Across both years there is one actual unmatched usable plasma hour, 13:30 on day 344 of 1995.
+
 <a id="3-moved-instrument-methodological-principle"></a>
 
 ### 3. What can drift when the instrument moves?
