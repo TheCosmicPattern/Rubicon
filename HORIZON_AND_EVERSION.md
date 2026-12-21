@@ -91,7 +91,7 @@ In deep-space radio Doppler tracking of Voyager 1, an observed range-rate of `33
 
 ### 2. Heliosphere multi-station ladder (`0.41 -> 104.43 AU`) and Ulysses latitude scan
 
-Comparing a single-station 1D Parker-spiral radial projection against multi-station in-situ measurements spanning Parker Solar Probe (`0.41 AU`) outward to Voyager 2 (`104.43 AU`) shows systematic divergence between outward extrapolation and multi-station co-change readings:
+The historical reduction reports the following ratios of predicted to observed spiral winding at five of its eleven stations. Reproducing this table requires the station-specific observations and the radial prediction at each distance.
 
 | Regime / station benchmark | Heliocentric distance | 1D radial projection (`pred / obs`) |
 | :--- | :--- | :--- |
@@ -101,7 +101,9 @@ Comparing a single-station 1D Parker-spiral radial projection against multi-stat
 | Pre-termination-shock outer heliosphere | `80.51 AU` | `29.84` |
 | Heliosheath (Voyager 2) | `104.43 AU` | `56.33` |
 
-Across heliographic latitude, the Ulysses five-zone latitude scan (`-80.2°` to `+80.2°`) measures a polar-to-equatorial solar-wind speed ratio of `1.8343`. Together, the radial ladder and latitude scan show how projecting outward from one ecliptic station misses large multi-dimensional structure that only multi-station, off-ecliptic co-change measurements resolve.
+The historical five-zone Ulysses reduction reports a polar-to-equatorial speed ratio of 1.8343 across 9,840 hours. The result depends on which hours enter the reduction. In the [1994](https://spdf.gsfc.nasa.gov/pub/data/ulysses/plasma/swoops/ion/hour/hourav_1994.asc) and [1995](https://spdf.gsfc.nasa.gov/pub/data/ulysses/plasma/swoops/ion/hour/hourav_1995.asc) SWOOPS hourly data, take the interval from the first latitude at or below −80° through the last at or above +80°. Require positive proton density and nonnegative alpha density, and exclude hours 11–17 inclusive on day 52 of 1994. This retains 8,000 hourly records.
+
+For each record, speed is the magnitude of its three velocity components. The median speeds are 763.21 km/s below −60°, 423.10 km/s from −20° inclusive to +20° exclusive, and 783.16 km/s at or above +60°. The mean of the two polar medians divided by the equatorial median is **1.827417**. Moving the time-window crossings to −75° and +75° keeps the same latitude zones and equatorial median, admits 9,635 hours, and yields **1.832983**. Both windows show faster polar wind. Neither reproduces the historical selection.
 
 <a id="3-moved-instrument-methodological-principle"></a>
 
