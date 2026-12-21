@@ -1,5 +1,7 @@
 # What was checked, and how
 
+> **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [`Rubicon`](README.md) › **`CHECKED.md`** · [Horizon & Eversion](HORIZON_AND_EVERSION.md) · [Changes](CHANGES.md) · [Ethical Use](ETHICAL_USE.md)
+
 Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6 (`python3 -I verify_rubicon.py`, `python3 -O verify_rubicon.py` refusal check, `PYTHONOPTIMIZE=1 python3 verify_rubicon.py` refusal check, and `python3 -I isw_prediction.py`). Each line is a claim, the command that produces it, and what was done beyond the command passing.
 
 **Read whole.** The published version was read whole before anything here was written: all 25 pages of the copy in the first repository, its four scripts line by line, its licence and its three-line note, as a stranger gets them from the code host; and then the text of all 20 pages of the copy deposited on Zenodo (its figures were not looked at again), which changes what several lines here say. An earlier audit of the same paper, made in September 2026 and kept on a second branch of the first repository, was read after that; its counts for the argmin of the assignments, the screening probabilities, the rounding span and the null chi-squared were recomputed here independently and agree.
@@ -71,8 +73,6 @@ For a nonnegative bin response $w$ and positive baseline kernel $K$, the model e
 **Reproducing the printed total.** The registered calculator advances a floating-point redshift by 0.005 while it is below each upper boundary. It takes 80, 100, 101, 101 and 201 samples in the five bins. The extra samples fall just below the nominal right boundaries. This produces a total excess of 1.674202%. To use the intended number of left endpoints in each bin, evaluate the same kernels at `lo + i * 0.005` for `i in range(round((hi - lo) / 0.005))`. The counts become 80, 100, 100, 100 and 200. The excess becomes 1.676373%. Both totals round to the printed 1.7%. The difference measures the effect of these sampling conventions on the model calculation.
 
 The signal table reports a different quantity from the bin table. At $z=0.5$, the percentage excess from the two kernel values is $100(K_{\mathrm{OGSI}}/K_{\Lambda\mathrm{CDM}}-1)\approx2.02$ (check D2). Across the first bin, $0.1\le z<0.5$, the corresponding percentage is 2.37%. To recover the total from all five bins, weight each bin percentage $e_i$ by its integrated baseline $L_i$. The percentage for the five bins is $\sum_i L_i e_i/\sum_i L_i\approx1.67$. Giving the five percentages equal weight gives 1.32%.
-
-
 
 **HELD, 2026-12-01 (author's review).** B2 to B5 and B7-twin judge each row on its own and score it against numbers drawn as independent, in floating point. That leaves out the scene the rows share (the base 11/15 carries both the mass step, B5, and the H0 tension, B6; the two H0 uncertainties belong to that tension; matter density and the baryon ratio share Omega_m), and it rounds each row before relating it, so the differences carried into every later comparison are rounding, not structure. These lines are a record of what was run, not verdicts. The arithmetic of B1, B1-fix, B6 and the five measured values of B7 stands. The corrections come from the line's own corrected state, with the scene carried exactly, not from these figures.
 
