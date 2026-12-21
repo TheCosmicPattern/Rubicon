@@ -467,6 +467,16 @@ ok("D1", all(f(z) > 0 and slope(z) < 0 for z in (0, .1, .5, 1, 1.5, 2, 3, 10))
    and slope(21.246) < 0 < slope(21.247) and f(30) > f(21.247),
    "model calculation: descending positive registered excess, turning point in mathematical continuation")
 
+# These are point samples in the registered calculator's signal table.
+# The neighbouring bin percentages depend on all samples in each bin.
+point_excess = []
+for z in (0.5, 0.7, 2.0):
+    baseline = isw["isw_kernel_lcdm"](z)
+    modified = isw["isw_kernel_ogsi"](z)
+    point_excess.append(format(100 * (modified / baseline - 1), ".2f"))
+ok("D2", point_excess == ["2.02", "1.79", "0.61"],
+   f"registered point excesses (%) at z = 0.5, 0.7 and 2.0: {', '.join(point_excess)}")
+
 print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
