@@ -70,7 +70,7 @@ For a nonnegative bin response $w$ and positive baseline kernel $K$, the model e
 
 **Reproducing the printed total.** The registered calculator advances a floating-point redshift by 0.005 while it is below each upper boundary. It takes 80, 100, 101, 101 and 201 samples in the five bins. The extra samples fall just below the nominal right boundaries. This produces a total excess of 1.674202%. To use the intended number of left endpoints in each bin, evaluate the same kernels at `lo + i * 0.005` for `i in range(round((hi - lo) / 0.005))`. The counts become 80, 100, 100, 100 and 200. The excess becomes 1.676373%. Both totals round to the printed 1.7%. The difference measures the effect of these sampling conventions on the model calculation.
 
-To recover the total from the five bin percentages, weight each by its share of the integrated baseline. If bin $i$ has baseline $L_i$ and percentage excess $e_i$, the total percentage is $\sum_i L_i e_i/\sum_i L_i$. The five reported percentages average to 1.32% with equal weights. The registered calculation uses unequal baseline integrals and gives 1.67%.
+The signal table reports a different quantity from the bin table. At $z=0.5$, the percentage excess from the two kernel values is $100(K_{\mathrm{OGSI}}/K_{\Lambda\mathrm{CDM}}-1)\approx2.02$ (check D2). Across the first bin, $0.1\le z<0.5$, the corresponding percentage is 2.37%. To recover the total from all five bins, weight each bin percentage $e_i$ by its integrated baseline $L_i$. The percentage for the five bins is $\sum_i L_i e_i/\sum_i L_i\approx1.67$. Giving the five percentages equal weight gives 1.32%.
 
 
 
