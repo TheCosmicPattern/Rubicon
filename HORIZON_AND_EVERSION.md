@@ -91,12 +91,12 @@ In deep-space radio Doppler tracking of Voyager 1, an observed range-rate of `33
 
 ### 2. Heliosphere multi-station ladder (`0.41 -> 104.43 AU`) and Ulysses latitude scan
 
-The historical reduction reports the following ratios of predicted to observed spiral winding at five of its eleven stations. Reproducing this table requires the station-specific observations and the radial prediction at each distance.
+The historical reduction compares the median predicted and observed winding, expressed as the tangent of the spiral angle. Its [saved results](https://github.com/TheCosmicPattern/dossiers/blob/c0a32d8/shipping_pack/norms_whole_exchange_closure_results.json#L474-L485) retain both values for Earth and Neptune. At Earth the prediction is 1.03024 and the observation is 1.08333, so the model gives about 95% of the observed value. At Neptune the corresponding ratio is about 25. For the last two rows the record gives the ratios directly. An independent reduction requires the underlying observations and predictions at each station.
 
 | Regime / station benchmark | Heliocentric distance | 1D radial projection (`pred / obs`) |
 | :--- | :--- | :--- |
 | Inner heliosphere (Parker Solar Probe anchor) | `0.41 AU` | baseline inner anchor |
-| Earth orbit | `1.00 AU` | `1.08` |
+| Earth orbit | `1.00 AU` | `0.951` |
 | Neptune encounter | `29.415 AU` | `25.19` |
 | Pre-termination-shock outer heliosphere | `80.51 AU` | `29.84` |
 | Heliosheath (Voyager 2) | `104.43 AU` | `56.33` |
