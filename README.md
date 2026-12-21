@@ -101,7 +101,7 @@ These sibling investigations use their own definitions and evidence while sharin
 - **Applied demonstrators (`19` standalone scripts):** [`dossiers`](https://github.com/TheCosmicPattern/dossiers)
 - **Discrete dynamics & standalone letters:** [`collatz`](https://github.com/TheCosmicPattern/collatz) · [`notes`](https://github.com/TheCosmicPattern/notes)
 - **External Lean 4 formalization fork:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo)
-- **Unified monograph (`171` bare-`Init` Lean 4 theorems across `16/16` repos):** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) ([`CROSS_KERNEL_MAP.md`](https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/CROSS_KERNEL_MAP.md))
+- **Unified monograph (`179` bare-`Init` Lean 4 theorems across `16/16` repos):** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) ([`CROSS_KERNEL_MAP.md`](https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/CROSS_KERNEL_MAP.md))
 - **Not yet public:** a Frisch–Waugh–Lovell note on the supernova host-mass step, kept separate from finite-code claims.
 
 ## Licence and How This Was Made
