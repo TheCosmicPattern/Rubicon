@@ -20,7 +20,7 @@ Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6
 | 7 lines in each family of faces on a torus | the same [A12, A13, A13-planes] | Each family covers every pair of labels once because the three differences and their negatives exhaust the six nonzero residues modulo seven. The [square tiling below](#why-the-fourteen-triangles-form-a-torus) identifies the surface from those same faces. |
 | The length-7 code inside the length-15 code | the same [A14, A14-twin] | Holding the eight top-bit positions at zero leaves the columns 1 to 7, rank 3 and 16 codewords. Leaving the top check unread instead leaves all 15 positions, rank 3 and 4096 words. Retaining all four checks on all 15 gives 2048. |
 
-**Arbitrary retained positions and checks.** For a binary parity-check matrix $H$, let $S$ be the actual free positions, fix the other bits to $a$, and retain any collection of check rows $J$ with readings $b$. The relation is $H_{J,S}x=b-H_{J,S^c}a$. It admits nothing if the right side is outside the image; otherwise the exact fibre has $2^{|S|-\operatorname{rank}H_{J,S}}$ words, by rank–nullity. Any further linear target is determined on that fibre iff its row annihilates the restricted kernel. Thus holding a position zero, leaving a check unread, and supplying a check reading of zero are different operations even when some total count agrees. The finite code's actual incidence supplies the rank; neither the count of checked positions nor the count of check rows alone supplies it. This general algebraic proof extends the A14 comparison without treating the unused positions as absent from every scene.
+**Arbitrary retained positions and checks.** For a binary parity-check matrix $H$, let $S$ be the actual free positions, fix the other bits to $a$, and retain any collection of check rows $J$ with readings $b$. The relation is $H_{J,S}x=b-H_{J,S^c}a$. It admits nothing if the right side is outside the image; otherwise the exact fibre has $2^{|S|-\mathrm{rank}\, H_{J,S}}$ words, by rank–nullity. Any further linear target is determined on that fibre iff its row annihilates the restricted kernel. Thus holding a position zero, leaving a check unread, and supplying a check reading of zero are different operations even when some total count agrees. The finite code's actual incidence supplies the rank; neither the count of checked positions nor the count of check rows alone supplies it. This general algebraic proof extends the A14 comparison without treating the unused positions as absent from every scene.
 
 
 ### What the weight of the check reading identifies
@@ -28,7 +28,7 @@ Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6
 Let the actual free bits be uniform on an affine space, parametrized by $u\in\mathbb F_2^d$. Each retained check becomes $a_j(u)+b_j$ in $\mathbb F_2$; let $W$ be the ordinary integer sum of those bits. Write $c$ for the count of constant-one checks and $m_{a,b}$ for the multiplicity of each nonzero form $a$ with offset $b$. Then
 $$
 \mathbb E W=c+\tfrac12\sum_{a\ne0}(m_{a,0}+m_{a,1}),\qquad
-\operatorname{Var} W=\tfrac14\sum_{a\ne0}(m_{a,0}-m_{a,1})^2.
+\mathrm{Var}\, W=\tfrac14\sum_{a\ne0}(m_{a,0}-m_{a,1})^2.
 $$
 Indeed, $W-\mathbb E W=-\frac12\sum_{a\ne0}(m_{a,0}-m_{a,1})(-1)^{a(u)}$. Distinct nonzero characters are orthogonal on the actual free space. The variance retains the squared imbalances of repeated restricted checks; a check and its complement cancel in the centered weight. Three identical nonzero checks have the same mean and total as three distinct nonzero checks but variance $9/4$ instead of $3/4$. Three distinct checks can still have a higher joint dependence (e.g. $a,b,a+b$); neither moment determines the complete distribution. The [syndrome distribution](#what-the-complete-syndrome-distribution-identifies-about-independent-faults) supplies a different reading when the participants are independent faults rather than uniform free source bits.
 
@@ -46,7 +46,7 @@ For known check columns $h_j\in V=\mathbb F_2^r$ and independent bit faults $X_j
 $$\chi(a)=\mathbb E(-1)^{a(S)}=\prod_{j:a(h_j)=1}(1-2p_j),\qquad a\in V^*.$$
 The whole distribution is recovered by finite character orthogonality. It identifies the following **complete joint invariant**, including unbiased and more-likely-than-not faults:
 
-* $U=\operatorname{span}\{h_j:p_j=1/2\}$, since $\chi(a)\ne 0$ holds precisely for annihilators of $U$.
+* $U=\mathrm{span}\{h_j:p_j=1/2\}$, since $\chi(a)\ne 0$ holds precisely for annihilators of $U$.
 * The element $v=\sum_{j:p_j>1/2}h_j+U$ in $V/U$, since the signs of the surviving characters are exactly $(-1)^{a(v)}$.
 * For each nonzero $h\in V/U$, the product $D_h=\prod_{j:h_j+U=h}|1-2p_j|$ (empty product one). Writing $s=\dim(V/U)$, for $s>0$,
 $$D_h^{2^{s-1}}=\frac{\prod_{a\in U^\perp:a(h)=1}|\chi(a)|}{\prod_{a\in U^\perp:a(h)=0}|\chi(a)|}.$$
