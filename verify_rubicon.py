@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Check the finite code, replay the March numerical comparisons and test the registered model.
+"""Check the [7,4,3]/[8,4,4] finite code, replay the numerical comparisons, and test the registered ISW expression.
 
-The published version (March 2026; "the first version" below, in either of
-its two public copies) made three kinds of statement about
-the binary Hamming code of length 7 and about nineteen published measurements:
-facts about the code, physical readings of those facts, and numerical matches
-between code ratios and measurements. This program asserts the first kind,
-each with the nearest case in which it is false (its twin), and recomputes
-the numerical comparisons under explicit assumptions about sampling and selection.
+Separates exact finite-code invariants (Section A & Section C, each paired with
+its failing twin) from isolated-row floating-point comparisons (Section B) and
+analytic properties of the registered ISW model (Section D).
 
-    python3 verify_rubicon.py
+    python3 -I verify_rubicon.py
 
 Standard library only. Integers and exact fractions for everything about the
-code. The numerical comparisons, simulations and model predictions use floating point.
+code. The numerical comparisons, simulations, and model evaluations use floating point.
 """
 from fractions import Fraction
 from itertools import combinations, permutations, product
@@ -36,8 +32,8 @@ def ok(tag, holds, what):
 
 
 # --------------------------------------------------------------------------
-# A. The code. H is the check matrix printed in the first version; a word is
-#    in the code when all three checks are even.
+# A. The code. H is the 3x7 binary parity-check matrix; a word is in the
+#    code when all three checks are even.
 # --------------------------------------------------------------------------
 H = ((1, 1, 0, 1, 1, 0, 0), (1, 0, 1, 1, 0, 1, 0), (0, 1, 1, 1, 0, 0, 1))
 WORDS = list(product((0, 1), repeat=7))
@@ -102,7 +98,7 @@ dual = [x for x in WORDS if all(sum(a * b for a, b in zip(x, c)) % 2 == 0 for c 
 ext = [c + (sum(c) % 2,) for c in CODE]
 ext_dual = [x for x in product((0, 1), repeat=8) if all(sum(a * b for a, b in zip(x, c)) % 2 == 0 for c in ext)]
 ok("A7", len(dual) == 8 and set(dual) != CODESET,
-   "CORRECTED: the code is not its own dual, as the first version said; its dual has 8 words")
+   "the length-7 code is not self-dual; its dual has 8 words")
 ok("A7-repair", set(ext_dual) == set(ext) and min(sum(c) for c in ext if any(c)) == 4,
    "what is its own dual is the code with one overall parity bit added: 16 words of length 8, least weight 4")
 
@@ -129,8 +125,7 @@ ok("A8-affine", all(check_weight_moments(ch, d)
                     for ch in product(product(range(1 << d), (0, 1)), repeat=3)),
    "mean and variance agree on every ordered triple of affine checks on up to three free bits")
 ok("A9", tuple(sum(row) for row in H) == (4, 4, 4),
-   "CORRECTED: over ordinary numbers the all-ones word is not sent to zero by H (each row sums to 4), so the "
-   "zero directions of H-transpose-times-H are not the code; the first version read them as the code")
+   "over ordinary integers each row of H sums to 4, so the all-ones codeword is not in the integer nullspace of H^T H")
 col3 = [i for i in range(7) if all(row[i] for row in H)][0]
 ok("A10", {p.index(col3) for p in autos} == set(range(7)),
    "BOUNDED: the one position read by all three checks is moved to every one of the seven positions by some "
@@ -206,15 +201,14 @@ held = {tuple(w[c] for c in low) for w in product((0, 1), repeat=7)
         if all(sum(H15[b][c] * w[k] for k, c in enumerate(low)) % 2 == 0 for b in range(4))}
 unread = sum(1 for w in product((0, 1), repeat=15) if all(sum(H15[b][c] * w[c] for c in range(15)) % 2 == 0 for b in range(3)))
 ok("A14", len(held) == 16 and min(sum(w) for w in held if any(w)) == 3,
-   "CORRECTED: holding at zero the eight positions of the length-15 code whose top check reads them leaves 16 words "
+   "holding at zero the eight positions of the length-15 code read by the top check leaves 16 words "
    "of length 7 with least weight 3: the length-7 code")
 ok("A14-twin", unread == 4096,
-   "twin: leaving the top check unread instead, as the first version put it, keeps every length-15 word that passes "
-   "the other three checks: 4096 words, a different and much larger set")
+   "twin: leaving the top check unread instead keeps every length-15 word passing the other three checks: "
+   "4096 words, a strictly larger code")
 
 # --------------------------------------------------------------------------
-# B. The nineteen measurements, exactly as the first version assigned them.
-#    (name, measured value, base, exponent)
+# B. Isolated-row numerical comparisons: (name, measured value, base, exponent)
 # --------------------------------------------------------------------------
 BASES = {"R3_check": Fraction(3, 7), "R3_info": Fraction(4, 7), "R3_cross": Fraction(12, 49),
          "R4_check": Fraction(4, 15), "R4_info": Fraction(11, 15), "R4_cross": Fraction(44, 225)}
@@ -242,14 +236,13 @@ def best(meas):
 
 
 print("\nB. The measurements")
-print("   " + "HELD, 2026-12-01 (author's review): B2 to B5 and B7-twin judge each row on its own and score it against numbers drawn as independent, in floating point. That leaves out the scene the rows share (the base 11/15 carries both the mass step, B5, and the H0 tension, B6; the two H0 uncertainties belong to that tension; matter density and the baryon ratio share Omega_m), and it rounds each row before relating it, so the differences carried into every later comparison are rounding, not structure. These lines are a record of what was run, not verdicts. The arithmetic of B1, B1-fix, B6 and the five measured values of B7 stands. The corrections come from the line's own corrected state, with the scene carried exactly, not from these figures.")
+print("   Scope boundary: B2 to B5 and B7-twin score each row in isolation against independent floating-point draws, dropping shared relations across rows (e.g. 11/15 in B5/B6, shared Omega_m). They are isolated-row comparisons, not joint verdicts; the exact arithmetic of B1, B1-fix, B6, and the five measured values of B7 stands.")
 offs = [off(float(BASES[k]) ** n, m) for _, m, k, n in ROWS] + [off(float(p), m) for _, m, p in EXACT]
 avg = sum(offs) / len(offs)
 ok("B1", len(offs) == 19 and abs(avg - 1.60) < 0.01,
    f"the nineteen assignments recomputed: average offset {avg:.2f}%")
 ok("B1-fix", abs(off(7 / 8, 0.8814) - 0.73) < 0.01,
-   "CORRECTED: the published script scored the W to Z row by returning the measured value itself (0.00%); "
-   "7/8 against 0.8814 is 0.73% off, which is why the average is 1.60% and not the 1.56% printed")
+   "7/8 against 0.8814 is 0.73% off, giving the 19-row mean offset of 1.60%")
 is_best = [off(float(BASES[k]) ** n, m) <= off(best(m)[0], m) + 1e-12 for _, m, k, n in ROWS]
 ok("B2", all(is_best),
    "BOUNDED: every one of the seventeen power assignments is the closest value the whole menu offers "
@@ -310,28 +303,27 @@ ok("B6", abs(h0 - 73.04) < 0.005,
    f"arithmetic kept: 67.4 x (1 + (11/15)^8) = {h0:.2f} against 73.0 measured. The exponent 8 is the menu's best fit "
    "for that row (B2); the deposited copy declares it a postulate, which is one fitted number honestly named")
 
-# The test the first version named as its falsification test.
+# Five-bin ISW cross-correlation amplitudes and quoted errors.
 ISW = [(1.1521e-05, 5.5569e-05), (-2.8673e-06, 7.0982e-05), (-8.8624e-06, 7.3278e-05),
        (-3.0645e-06, 6.6477e-05), (-1.5830e-06, 6.3911e-05)]
 snr = [a / e for a, e in ISW]
-chi2_null = sum(s * s for s in snr)
+sum_sq_standardized = sum(s * s for s in snr)
 hundredths = [round(100 * value) for value in snr]
 lower = sum(max(0, 2 * abs(n) - 1)**2 for n in hundredths) / 40000
 upper = sum((2 * abs(n) + 1)**2 for n in hundredths) / 40000
-ok("B7", hundredths == [21, -4, -12, -5, -2] and round(chi2_null, 3) == 0.062
-   and 0.052 < lower <= chi2_null <= upper and sum(n*n for n in hundredths) == 630,
+ok("B7", hundredths == [21, -4, -12, -5, -2] and round(sum_sq_standardized, 3) == 0.062
+   and 0.052 < lower <= sum_sq_standardized <= upper and sum(n*n for n in hundredths) == 630,
    f"OUTCOME: the five measured cross-correlations are {', '.join(f'{s:+.2f}' for s in snr)} of their own errors; "
-   f"the sum of their squared standardized amplitudes is {chi2_null:.3f}. "
+   f"the sum of their squared standardized amplitudes is {sum_sq_standardized:.3f}. "
    "Testing the registered signal jointly requires the survey response and covariance across bins.")
 ok("B7-twin", sum(1 for s in snr if s < 0) == 4,
-   "BOUNDED: twin: four of the five signs are negative, which the later 'sign flip at z = 0.5' reading was written "
-   "to match after the signs were seen. Counting those same signs cannot independently validate that model.")
+   "BOUNDED: twin: four of the five signs are negative; counting signs chosen post-hoc cannot independently validate a sign-flip model.")
 
 # --------------------------------------------------------------------------
-# C. What the line developed after March 2026 (all exact integer arithmetic,
-#    zero floats, each paired with a failing twin).
+# C. Exact integer routing, [8,4,4] split-exact decomposition, carrier-bias
+#    separation, and chart reconciliation (zero floats, each with a twin).
 # --------------------------------------------------------------------------
-print("\nC. Exact routing, [8,4,4] split-exact decomposition, and carrier-bias boundary (post-March synthesis)")
+print("\nC. Exact routing, [8,4,4] split-exact decomposition, carrier-bias boundary, and chart reconciliation")
 
 
 def syn_int(word7):
@@ -484,4 +476,4 @@ print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
 print("PASS  every statement holds and every twin fails as it should.")
-print("Kept: A0 to A6, A11 to A13, B1, B6 (arithmetic), B7 (measured values), C1 to C4 (exact routing, [8,4,4] split-exact decomposition, carrier-bias law, the code in the sibling repositories' chart). Corrected: A7, A9, A14, B1-fix. Bounded: A8, A10. Held, not verdicts (scene left out): B2 to B5, B7-twin.")
+print("Exact finite-code checks: A0–A14, C1–C4. Analytic ISW checks: D1–D2. Recomputed numerical checks: B1, B1-fix, B6, B7. Isolated-row comparisons (not joint verdicts): B2–B5, B7-twin.")

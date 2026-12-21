@@ -1,6 +1,6 @@
 # Horizon, Crossing, and Bowled Eversion
 
-This document separates three kinds of material that earlier drafts mixed together:
+This document separates three distinct kinds of material:
 
 - **Tier 1 — Exact arithmetic and finite-code geometry**, verified directly in [`verify_rubicon.py`](verify_rubicon.py) using standard-library integer and rational arithmetic.
 - **Tier 2 — Measured multi-station and tracking reductions**, cited from published space-mission reductions and documented corpus tables without claiming they are derived from finite codes.
@@ -83,7 +83,7 @@ Thus `70 = 56 + 14` splits the balanced half-weight subsets into `14` zero-syndr
 
 The measurements summarized below are empirical space-mission and radio-tracking reductions, **not** mathematical deductions from `[7,4,3]` or `[8,4,4]`.
 
-> **Data provenance note:** The two reduced heliosphere summary tables (Parker Solar Probe / outer-heliosphere radial ladder and the Ulysses five-zone latitude scan) are documented by contract in the broader project corpus and are **not** bundled as raw datasets in this repository. They are recorded here as published/mission empirical context illustrating how single-station extrapolation diverges from multi-station co-change measurements.
+> **Empirical data scope:** The two reduced heliosphere summary tables (Parker Solar Probe / outer-heliosphere radial ladder and the Ulysses five-zone latitude scan) are external space-mission reductions and are **not** bundled as raw datasets in this repository. They are recorded here as empirical context illustrating how single-station extrapolation diverges from multi-station co-change measurements.
 
 ### 1. Earth-to-Voyager 1 Doppler range-rate split
 

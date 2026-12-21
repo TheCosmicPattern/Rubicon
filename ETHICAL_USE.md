@@ -26,7 +26,7 @@ The single most important operational lesson from the `[7,4,3]` / `[8,4,4]` boun
 
 ### What does unanimity tell a reviewer?
 
-Suppose an odd number of reviewers vote on the same yes-or-no claim. A shared error occurs with probability $p$. Each reviewer also has an independent error with probability $r$, independent of the shared error. The working investigation compares two ways these errors can interact. Write $T$ for the chance that a majority of the independent votes are wrong.
+Suppose an odd number of reviewers vote on the same yes-or-no claim. A shared error occurs with probability $p$. Each reviewer also has an independent error with probability $r$, independent of the shared error. Two models describe how these errors can interact. Write $T$ for the chance that a majority of the independent votes are wrong.
 
 | What happens on a shared error? | Majority wrong | Unanimous and wrong | Unanimous and right |
 |---|---|---|---|
