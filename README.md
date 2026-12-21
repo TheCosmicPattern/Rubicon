@@ -21,6 +21,15 @@ Every finite-code statement below is verified with failing twins by `python3 -I 
 python3 -I verify_rubicon.py    # stdlib only; each named check reports pass/fail and exits non-zero on failure
 ```
 
+```text
+  ok  [C3]      flipping bit 0 (shift 1) and bit 6 (shift 64) are both Hamming distance 1; unordered parity carriers cannot directly represent ordered magnitudes
+  ok  [C3-twin] twin: an ordered integer carrier separates bit 0 from bit 6 by a factor of 64 where Hamming distance sees zero difference
+  ok  [C4]      moving each bit to the position its syndrome names turns this syndrome into the positional one on 128/128 words
+  ok  [C4-twin] twin: read as the same integers without the move, the two syndromes agree on 16/128 words (112/128 differ)
+```
+
+> **Inspect directly:** [`verify_rubicon.py`](verify_rubicon.py) (`A0–A14`, `B1–B7`, `C1–C4`, `D1–D2` with failing twins) · [`CHECKED.md`](CHECKED.md) · [`CHANGES.md`](CHANGES.md)
+
 ---
 
 <a id="files"></a>
@@ -101,7 +110,7 @@ These sibling investigations use their own definitions and evidence while sharin
 - **Applied demonstrators (`19` standalone scripts):** [`dossiers`](https://github.com/TheCosmicPattern/dossiers)
 - **Discrete dynamics & standalone letters:** [`collatz`](https://github.com/TheCosmicPattern/collatz) · [`notes`](https://github.com/TheCosmicPattern/notes)
 - **External Lean 4 formalization fork:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo)
-- **Unified monograph (`179` bare-`Init` Lean 4 theorems across `16/16` repos):** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) ([`CROSS_KERNEL_MAP.md`](https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/CROSS_KERNEL_MAP.md))
+- **Unified monograph (bare-`Init` Lean 4 core across `16/16` repos):** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) ([`CROSS_KERNEL_MAP.md`](https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/CROSS_KERNEL_MAP.md))
 - **Not yet public:** a Frisch–Waugh–Lovell note on the supernova host-mass step, kept separate from finite-code claims.
 
 ## Licence and How This Was Made
