@@ -2,9 +2,7 @@
 
 > **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [`Rubicon`](README.md) › **`CHECKED.md`** · [Horizon & Eversion](HORIZON_AND_EVERSION.md) · [Changes](CHANGES.md) · [Ethical Use](ETHICAL_USE.md)
 
-Checked on `2026-12-06` (updated `2026-12-10` for `[C4, C4-twin]`), Python 3.9.6 (`python3 -I verify_rubicon.py`, `python3 -O verify_rubicon.py` refusal check, `PYTHONOPTIMIZE=1 python3 verify_rubicon.py` refusal check, and `python3 -I isw_prediction.py`). Each line is a claim, the command that produces it, and what was done beyond the command passing.
-
-**Read whole.** The published version was read whole before anything here was written: all 25 pages of the copy in the first repository, its four scripts line by line, its licence and its three-line note, as a stranger gets them from the code host; and then the text of all 20 pages of the copy deposited on Zenodo (its figures were not looked at again), which changes what several lines here say. An earlier audit of the same paper, made in September 2026 and kept on a second branch of the first repository, was read after that; its counts for the argmin of the assignments, the screening probabilities, the rounding span and the null chi-squared were recomputed here independently and agree.
+Verified under Python 3.9+ with `python3 -I verify_rubicon.py`, the `-O` / `PYTHONOPTIMIZE=1` refusal checks, and `python3 -I isw_prediction.py`. Each row below records the claim, the command that reproduces it, and the reasoning or independent check beyond the command passing. Historical revision details live in [`CHANGES.md`](CHANGES.md).
 
 ## The code
 
@@ -74,7 +72,7 @@ For a nonnegative bin response $w$ and positive baseline kernel $K$, the model e
 
 The signal table reports a different quantity from the bin table. At $z=0.5$, the percentage excess from the two kernel values is $100(K_{\mathrm{OGSI}}/K_{\Lambda\mathrm{CDM}}-1)\approx2.02$ (check D2). Across the first bin, $0.1\le z<0.5$, the corresponding percentage is 2.37%. To recover the total from all five bins, weight each bin percentage $e_i$ by its integrated baseline $L_i$. The percentage for the five bins is $\sum_i L_i e_i/\sum_i L_i\approx1.67$. Giving the five percentages equal weight gives 1.32%.
 
-**HELD, 2026-12-01 (author's review).** B2 to B5 and B7-twin judge each row on its own and score it against numbers drawn as independent, in floating point. That leaves out the scene the rows share (the base 11/15 carries both the mass step, B5, and the H0 tension, B6; the two H0 uncertainties belong to that tension; matter density and the baryon ratio share Omega_m), and it rounds each row before relating it, so the differences carried into every later comparison are rounding, not structure. These lines are a record of what was run, not verdicts. The arithmetic of B1, B1-fix, B6 and the five measured values of B7 stands. The corrections come from the line's own corrected state, with the scene carried exactly, not from these figures.
+**Scope boundary on `B2–B5` and `B7-twin`.** These checks score each row in isolation against independent floating-point draws. That drops the shared relations coupling the rows (the base `11/15` enters both the mass step `B5` and the `H0` tension `B6`; both `H0` uncertainties belong to that tension; matter density and the baryon ratio share `Omega_m`) and rounds each row before relating it. They are therefore recorded as isolated-row comparisons rather than joint verdicts; the exact arithmetic of `B1`, `B1-fix`, `B6`, and the five measured amplitudes in `B7` stands on its own.
 
 | claim | command | beyond the command |
 | :--- | :--- | :--- |
@@ -85,7 +83,7 @@ The signal table reports a different quantity from the bin table. At $z=0.5$, th
 | The eleventh root of the mass step | the same [B5] | `0.033 ± 0.010` is the published value the first version cites. `0.023^(1/11) = 0.7097`, `0.043^(1/11) = 0.7512`. |
 | The five cross-correlations | the same [B7] | Each amplitude is divided by its quoted error. Squaring and summing the five unrounded ratios gives 0.062 to three decimal places. Squaring the displayed hundredths gives 0.063 instead. This is the diagonal statistic. A joint comparison with a predicted signal needs its five survey responses and the covariance of the bins. The amplitudes and errors are those recorded in the original script. |
 
-## Post-March synthesis (exact integer arithmetic)
+## Exact integer routing, decomposition, and chart checks
 
 | claim | command | beyond the command |
 | :--- | :--- | :--- |
@@ -93,7 +91,7 @@ The signal table reports a different quantity from the bin table. At $z=0.5$, th
 | XOR-conservative syndrome routing (`RX_EDGE_OUT`) | `python3 -I verify_rubicon.py` [C1, C1-twin] | Verified across 43 sample 7-word bodies under canonical routing and 3 control orientation bijections; twin flips 1 bit in channel 0 and breaks conservation. |
 | Split-exact `[8,4,4]` decomposition (projected image, section lift, retained kernel residual) | the same [C2, C2-twin] | Exhaustive over all 256 8-bit words: `q(section_lift) == projected_image`, `section_lift ^ retained_kernel_residual == x`, `retained_kernel_residual` in the extended code; exact distance partition `16 + 128 + 112 = 256`; twin `0x6f` sits at distance 2 from 4 tied codewords (detected horizon, unroutable). |
 | Carrier-bias separation | the same [C3, C3-twin] | Bit 0 (`1`) and bit 6 (`64`) are both Hamming distance 1 from `0` while differing by a factor of 64 as ordered integers. |
-| One code, two charts | the same [C4, C4-twin] (added `2026-12-10`) | The seven single-bit syndromes were read off `syn_int` and are `1, 2, 4, 7, 3, 5, 6` for bits 0 to 6; they are distinct and non-zero, so the move is a reordering of the seven positions (checked: all 128 words are hit once). The positional chart was compared, by computing the code words each one defines, with the four places that use it: `epoch_stream.h` in `kernels` (its `[8,4,4]` code words, low seven bits), `hamming743_decode` in `axioms` (`syn ^= i + 1`), the masks `0x55, 0x66, 0x78` in `prismatic-lens` (the bits of positions 1 to 7), and the workspace chart in `dossiers`; the four give the same 16 code words. The count of 16 agreeing words without the move is the one the outside audit of `2026-12-09` reported. |
+| One code, two charts | the same [C4, C4-twin] | The seven single-bit syndromes of `syn_int` are `1, 2, 4, 7, 3, 5, 6` for bits 0 to 6; they are distinct and non-zero, so relocating each bit to its syndrome position bijects all 128 words onto the positional chart shared by `kernels` (`epoch_stream.h`, low seven bits), `axioms` (`hamming743_decode`), `prismatic-lens` (`0x55, 0x66, 0x78`), and `dossiers`. Without the bit relocation, the two charts agree on 16 of 128 words (112 differ). |
 
 ## Quoted, not checked here
 

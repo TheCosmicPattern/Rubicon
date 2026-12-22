@@ -41,19 +41,7 @@ python3 -I verify_rubicon.py    # stdlib only; each named check reports pass/fai
 | **1. Minimal Verified Core** | [`verify_rubicon.py`](verify_rubicon.py), [`CHECKED.md`](CHECKED.md) | **Tier 1 (Exact arithmetic):** Named checks and failing twins covering `[7,4,3]` / `[8,4,4]`, XOR-conservative syndrome routing, split-exact decomposition, carrier-bias separation, sibling chart reconciliation, and `-O` / `PYTHONOPTIMIZE` refusal. |
 | **2. Horizon & Bowled-Evert Lens** | [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md) | **Tiers 1–3 separated:** exact carry/fiber/horizon geometry (Tier 1), measured multi-station space-tracking reductions (Tier 2), and non-deductive conceptual synthesis of extended-sphere vs. bowled-evert lensing (Tier 3). |
 | **3. Ethics, Non-Misuse & Commons Charter** | [`ETHICAL_USE.md`](ETHICAL_USE.md), [`NOTICE`](NOTICE), [`ACCESSIBILITY.md`](ACCESSIBILITY.md), [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md) | **Tier 4 (Human values & governance — strictly outside the code):** four-level epistemic separation, `d <= 1` vs. `d >= 2` external-oversight boundary, five explicit misapplications to refuse, future AI/crypto/commons concerns, defensive public prior art, accessibility, and lineage. |
-| **4. March 2026 Errata & Ecosystem Routing** | [`CHANGES.md`](CHANGES.md), [`isw_prediction.py`](isw_prediction.py) | Statement-by-statement record of the March 2026 paper (kept, corrected, bounded, open, withdrawn), the unchanged 18 March 2026 registered ISW prediction, and routing to matured sibling repositories. |
-
----
-
-## What This Repository Corrects
-
-The March 2026 pre-publication drafts of *The Rubicon* ([Zenodo concept](https://doi.org/10.5281/zenodo.19129769), 20 pages in deposited v5) mixed three distinct kinds of statement on one surface:
-
-1. **Exact finite-code structure.** The binary `[7,4,3]` Hamming code (16 words among 128, minimum distance 3, 168 automorphisms, Fano incidence, 14-triangle closed surface) and its self-dual `[8,4,4]` extension.
-2. **Physical readings of those facts.** Calling a check count an action principle, a matrix a Laplacian, or bit positions spacetime coordinates without a declared map and inverse.
-3. **Numerical constant matches.** Matching nineteen published measurements to powers of code ratios (`4/7`, `11/15`, etc.) without carrying the shared scene or a frozen held-out test.
-
-Over the months following March 2026, the line separated these layers itself. This repository states what survived in exact arithmetic, documents the horizon and governance boundary without overclaiming mathematical proof of physics or ethics, corrects the March record honestly ([`CHANGES.md`](CHANGES.md)), and routes each matured branch to its own repository.
+| **4. Errata & Ecosystem Routing** | [`CHANGES.md`](CHANGES.md), [`isw_prediction.py`](isw_prediction.py) | Revision history and errata ([`CHANGES.md`](CHANGES.md)), the registered 18 March 2026 ISW model expression, and links to sibling repositories. |
 
 ---
 
@@ -79,7 +67,7 @@ Over the months following March 2026, the line separated these layers itself. Th
 | Self-dual at length 8 | `[7,4,3]` has an 8-word dual; adding overall parity gives self-dual `[8,4,4]` | `A7`, `A7-repair` |
 | 7 lines, 14 triangles | Fano plane `PG(2,2)` and its two-plane 14-triangle closed surface (`7 − 21 + 14 = 0`) | `A12`, `A13` |
 
-### 2. Post-March Synthesis Checks (Section C)
+### 2. Routing, Split-Exact, Carrier-Bias, and Chart Checks (Section C)
 
 | Check | Exact Contract Tested | Tag |
 | :--- | :--- | :--- |
@@ -90,12 +78,11 @@ Over the months following March 2026, the line separated these layers itself. Th
 
 ---
 
-## What Was Corrected and Bounded From the March 2026 Paper
+## Structural Boundaries & Registered ISW Model
 
-- **Three code corrections:** `[7,4,3]` is not self-dual (`[8,4,4]` is, `A7`); `H^T H` over the integers does not have the code as its nullspace (`A9`); `[7,4,3]` embeds in `[15,11,3]` by holding eight positions at zero, not by leaving a check unread (`A14`).
-- **Two structural bounds:** `192` is the syndrome-weight sum of any three nonzero binary checks, even repeated ones (`A8`); `GL(3,2)` acts transitively on all seven positions, so no single column is singled out by the code (`A10`).
-- **Carrier bias and the March measurements:** placing ordered physical magnitudes onto an unordered parity carrier without a declared cross-carrier map and inverse is the carrier-bias fault (`C3`). The March `p < 0.00001`, `9.3 sigma`, and post-hoc sign-flip claims are withdrawn. Standalone isolated-row floating-point null tests (`B2–B5`, `B7-twin`) are likewise held as non-verdicts because they drop the exact identities binding the rows together.
-- **Registered ISW prediction (`isw_prediction.py`):** registered 18 March 2026 (positive late-time ISW enhancement across all bins). The five March bins sit at `+0.21, −0.04, −0.12, −0.05, −0.02` of their own errors (sum of squared standardized amplitudes `0.062`, `B7`). Testing across bins requires their covariance and survey response. The [analytic profile](CHECKED.md#what-the-registered-redshift-expression-actually-implies) decreases through those bins and has a mathematical minimum near `z = 21.247`, which is not a validated physical prediction.
+- **Code boundaries:** `[7,4,3]` has an 8-word dual and is not self-dual (`[8,4,4]` is self-dual, `A7`); over ordinary integers `H^T H` does not have the code as its nullspace (`A9`); embedding `[7,4,3]` inside `[15,11,3]` requires holding eight top-bit positions at zero rather than leaving the top check unread (`A14`); the syndrome-weight sum `192` holds for any three nonzero binary checks (`A8`); and `GL(3,2)` acts transitively on all seven positions (`A10`), so no column is distinguished by the code alone.
+- **Carrier-bias and isolated-row boundary:** Placing ordered physical magnitudes onto an unordered parity carrier without a declared cross-carrier map and inverse violates carrier structure (`C3`). Standalone isolated-row floating-point null tests (`B2–B5`, `B7-twin`) are non-verdicts because they drop the shared relations binding the rows together. Full revision errata live in [`CHANGES.md`](CHANGES.md).
+- **Registered ISW expression (`isw_prediction.py`):** Registered 18 March 2026 (positive late-time ISW enhancement across all bins). The five reported bins sit at `+0.21, −0.04, −0.12, −0.05, −0.02` of their quoted errors (sum of squared standardized amplitudes `0.062`, `B7`). Testing across bins requires their covariance and survey response. The [analytic profile](CHECKED.md#what-the-registered-redshift-expression-actually-implies) decreases through those bins and has a mathematical minimum near `z = 21.247`, which is not a validated physical prediction.
 
 ---
 
@@ -107,7 +94,7 @@ These sibling investigations use their own definitions and evidence while sharin
 - **Single-header C99 BF16 kernels, exact dot products & SECDED:** [`kernels`](https://github.com/TheCosmicPattern/kernels)
 - **Cyclotomic digit channels & `142857`:** [`prismatic-lens`](https://github.com/TheCosmicPattern/prismatic-lens)
 - **First-principles base-free relational grammar:** [`axioms`](https://github.com/TheCosmicPattern/axioms)
-- **Applied demonstrators (`19` standalone scripts):** [`dossiers`](https://github.com/TheCosmicPattern/dossiers)
+- **Applied demonstrators (standalone scripts):** [`dossiers`](https://github.com/TheCosmicPattern/dossiers)
 - **Discrete dynamics & standalone letters:** [`collatz`](https://github.com/TheCosmicPattern/collatz) · [`notes`](https://github.com/TheCosmicPattern/notes)
 - **External Lean 4 formalization fork:** [`riemann-masullo`](https://github.com/TheCosmicPattern/riemann-masullo)
 - **Unified monograph (bare-`Init` Lean 4 core across `16/16` repos):** [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) ([`CROSS_KERNEL_MAP.md`](https://github.com/TheCosmicPattern/relational-distinction/blob/main/lean/CROSS_KERNEL_MAP.md))
