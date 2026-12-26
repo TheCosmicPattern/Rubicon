@@ -6,6 +6,10 @@
 
 ---
 
+### What if the code stays the same and the rule changes?
+
+There are 28 ways to choose three independent check positions among seven. Each choice fills those positions from the remaining four and gives the same sixteen codewords. Even seeing every codeword leaves all 28 choices open. Change a record, let the rule recompute its three positions, and observe the whole response. Three independent syndrome probes identify the rule. Two can fail even when the second depends on the first answer. [Proof for arbitrary check matrices](https://github.com/TheCosmicPattern/dossiers/blob/main/RESIDUAL_TRANSPORT_AND_FIELD_OF_FIELDS_BRIDGE.md#which-coordinates-were-computed) · [C5 and its failing twin](verify_rubicon.py).
+
 ## Outstanding Findings
 
 Every finite-code statement below is verified with failing twins by `python3 -I verify_rubicon.py` (Python stdlib only, refuses `-O`); finite codes establish finite relations only — physical and ethical applications require their own grounds:

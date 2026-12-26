@@ -454,6 +454,53 @@ ok("C4-twin", uncarried == 16 and len(code7 & positional_code) == 4,
    f"twin: read as the same integers without the move, the two syndromes agree on {uncarried}/128 words "
    f"({128 - uncarried}/128 differ) and the two sets of 16 code words share {len(code7 & positional_code)}")
 
+# C5. In positional coordinates, keep the full correction, not just its syndrome.
+from functools import lru_cache
+from operator import xor
+from functools import reduce
+
+sections = {}
+for seats in combinations(range(7), 3):
+    basis = sum(1 << i for i in seats)
+    solves = {positional_syndrome(w): w for w in range(128) if not w & ~basis}
+    if len(solves) == 8:
+        sections[basis] = tuple(solves[s] for s in range(8))
+ok("C5", len(sections) == 28 and all(
+    {w ^ solve[positional_syndrome(w)] for w in range(128)} == positional_code
+    for solve in sections.values()), "28 correction bases produce the same 16 completed records")
+for a,b in combinations(sections,2):
+    comparison = {sections[a][i] ^ sections[b][i] for i in range(8)}
+    if comparison != {w for w in positional_code if not w & ~(a|b)}:
+        raise AssertionError("wrong joint return space")
+    for i in range(8):
+        if (sections[a][i] == sections[b][i]) != (sections[a][i] & ~b == 0):
+            raise AssertionError("overlap did not determine agreement")
+
+
+@lru_cache(None)
+def can_identify(candidates, remaining):
+    if len(candidates) <= 1:
+        return True
+    if remaining == 0:
+        return False
+    for probe in range(1,8):
+        groups = {}
+        for b in candidates:
+            groups.setdefault(sections[b][probe], []).append(b)
+        if len(groups) > 1 and all(can_identify(tuple(g),remaining-1) for g in groups.values()):
+            return True
+    return False
+
+
+ok("C5-twin", not can_identify(tuple(sections),2) and can_identify(tuple(sections),3),
+   "two adaptive full responses can still tie, three independent probes suffice")
+for size in range(8):
+    for probes in combinations(range(1,8),size):
+        signatures = {tuple(solve[i] for i in probes) for solve in sections.values()}
+        span = {reduce(xor, subset, 0) for n in range(size+1) for subset in combinations(probes,n)}
+        if (len(signatures) == 28) != (len(span) == 8):
+            raise AssertionError("incorrect separating probe criterion")
+
 # This tests an approximate model calculation, not an observed signal.
 from runpy import run_path
 isw = run_path(os.path.join(os.path.dirname(__file__), "isw_prediction.py"))
@@ -476,4 +523,4 @@ print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
 print("PASS  every statement holds and every twin fails as it should.")
-print("Exact finite-code checks: A0–A14, C1–C4. Analytic ISW checks: D1–D2. Recomputed numerical checks: B1, B1-fix, B6, B7. Isolated-row comparisons (not joint verdicts): B2–B5, B7-twin.")
+print("Exact finite-code checks: A0–A14, C1–C5. Analytic ISW checks: D1–D2. Recomputed numerical checks: B1, B1-fix, B6, B7. Isolated-row comparisons (not joint verdicts): B2–B5, B7-twin.")
