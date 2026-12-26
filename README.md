@@ -10,6 +10,14 @@
 
 There are 28 ways to choose three independent check positions among seven. Each choice fills those positions from the remaining four and gives the same sixteen codewords. Even seeing every codeword leaves all 28 choices open. Change a record, let the rule recompute its three positions, and observe the whole response. Three independent syndrome probes identify the rule. Two can fail even when the second depends on the first answer. [Proof for arbitrary check matrices](https://github.com/TheCosmicPattern/dossiers/blob/main/RESIDUAL_TRANSPORT_AND_FIELD_OF_FIELDS_BRIDGE.md#which-coordinates-were-computed) · [C5 and its failing twin](verify_rubicon.py).
 
+### What does a previous answer buy?
+
+Watch just **one position** of the correction per incident. The same unknown basis is used throughout. Start each experiment from a completed record. Toggle position 1 and ask whether the rule corrects position 1. If yes, toggle 2 next and watch 1. If no, toggle 2 next and watch 2. Continuing this way, **five binary answers always suffice**. Four cannot name 28 alternatives. [C6](verify_rubicon.py) prints the whole tree and replays every leaf. At each node the first number is the toggled position, the second a bit mask with position 1 in the low bit. The children follow in order 0, 1. Leaves encode the computed positions by the same mask.
+
+Commit to all questions before the first answer and **six are necessary**, even allowing an arbitrary parity of correction bits per question. Six suffice by toggling each position from 1 through 6 and watching that position. A yes means precisely that it belongs to the basis. Its unit correction is then the unique solution supported there. Three positions must belong, so the seventh is determined.
+
+Here is the finite lower-bound proof by exhaustion. Each change has one of seven nonzero syndromes or gives no information. Pair each with all 128 parity masks and identify complementary splits. Exactly 105 nonconstant partitions remain. A fixed experiment refines *every* current class by the same partition. C6 tries partitions in increasing index order since fixed refinements commute and repetitions add nothing. A class larger than $2^k$ cannot be separated in $k$ remaining bits. No five partitions reach singletons. The adaptive experiment instead selects the next partition separately inside each attained class. The first answer changes the operation that follows. [Return to the general comparison](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/RESEARCH.md#what-does-a-previous-answer-change).
+
 ## Outstanding Findings
 
 Every finite-code statement below is verified with failing twins by `python3 -I verify_rubicon.py` (Python stdlib only, refuses `-O`); finite codes establish finite relations only — physical and ethical applications require their own grounds:
@@ -32,7 +40,7 @@ python3 -I verify_rubicon.py    # stdlib only; each named check reports pass/fai
   ok  [C4-twin] twin: read as the same integers without the move, the two syndromes agree on 16/128 words (112/128 differ)
 ```
 
-> **Inspect directly:** [`verify_rubicon.py`](verify_rubicon.py) (`A0–A14`, `B1–B7`, `C1–C4`, `D1–D2` with failing twins) · [`CHECKED.md`](CHECKED.md) · [`CHANGES.md`](CHANGES.md)
+> **Inspect directly:** [`verify_rubicon.py`](verify_rubicon.py) (`A0–A14`, `B1–B7`, `C1–C6`, `D1–D2` with failing twins) · [`CHECKED.md`](CHECKED.md) · [`CHANGES.md`](CHANGES.md)
 
 ---
 

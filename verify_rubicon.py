@@ -494,6 +494,79 @@ def can_identify(candidates, remaining):
 
 ok("C5-twin", not can_identify(tuple(sections),2) and can_identify(tuple(sections),3),
    "two adaptive full responses can still tie, three independent probes suffice")
+# C6. One answer per incident. Bit i of a split records basis i's reply.
+def parity(x):
+    return bin(x).count("1") % 2
+
+
+rules = tuple(sections)
+whole = (1 << len(rules)) - 1
+splits = {}
+for syndrome, mask in product(range(1,8), range(128)):
+    a = sum(parity(mask & sections[b][syndrome]) << i for i,b in enumerate(rules))
+    if a and a != whole:
+        splits.setdefault(min(a,whole^a), (syndrome,mask))
+questions = tuple(splits)
+
+
+def fits(c, depth):
+    return bin(c).count("1") <= 2**depth
+
+
+def fixed(groups, depth, start=0):
+    if all(fits(c,0) for c in groups):
+        return True
+    if not depth:
+        return False
+    for j in range(start,len(questions)):
+        a = questions[j]
+        children = [d for c in groups for d in (c&a,c&~a) if d]
+        if all(fits(d,depth-1) for d in children) and fixed(children,depth-1,j+1):
+            return True
+    return False
+
+
+@lru_cache(None)
+def decision(c, depth):
+    if not fits(c,depth):
+        return None
+    if fits(c,0):
+        return rules[c.bit_length()-1]
+    for a,(s,m) in splits.items():
+        if m & (m-1):
+            continue
+        pos = sum(1<<i for i,b in enumerate(rules) if parity(sections[b][s]&m))
+        if not c&pos or not c&~pos:
+            continue
+        zero = decision(c&~pos,depth-1)
+        if zero is not None:
+            one = decision(c&pos,depth-1)
+            if one is not None:
+                return (s,m,zero,one)
+    return None
+
+
+tree = decision(whole,5)
+six = [(j,1 << (j-1)) for j in range(1,7)]
+ok("C6", len(splits)==105 and len({tuple(parity(row[s]&m) for s,m in six)
+    for row in sections.values()})==28 and not fixed([whole],5),
+    "105 distinct binary partitions, six fixed questions suffice and five fail")
+paths = {}
+for b,row in sections.items():
+    node = tree
+    path = ''
+    while isinstance(node,tuple):
+        s,m,left,right = node
+        bit = parity(row[s]&m)
+        path += str(bit)
+        node = (left,right)[bit]
+    if node != b or len(path)>5:
+        raise ArithmeticError("wrong rule at leaf")
+    paths[b] = path
+ok("C6-twin", len(set(paths.values()))==28 and 2**4 < len(rules),
+   "five adaptive bits recover all 28 rules, four bits cannot")
+print("C6 (syndrome, mask, zero, one), leaves are basis masks:", tree)
+
 for size in range(8):
     for probes in combinations(range(1,8),size):
         signatures = {tuple(solve[i] for i in probes) for solve in sections.values()}
@@ -523,4 +596,4 @@ print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
 print("PASS  every statement holds and every twin fails as it should.")
-print("Exact finite-code checks: A0–A14, C1–C5. Analytic ISW checks: D1–D2. Recomputed numerical checks: B1, B1-fix, B6, B7. Isolated-row comparisons (not joint verdicts): B2–B5, B7-twin.")
+print("Exact finite-code checks: A0–A14, C1–C6. Analytic ISW checks: D1–D2. Recomputed numerical checks: B1, B1-fix, B6, B7. Isolated-row comparisons (not joint verdicts): B2–B5, B7-twin.")
