@@ -5,7 +5,7 @@ Separates exact finite-code invariants (A, C), arithmetic on the reported
 decimals and conditional simulations (B), and properties of the registered
 ISW model (D).
 
-    python3 -I verify_rubicon.py
+    python3 -I verify_rubicon.py [--ulysses DIR]
 
 Standard library only. Integers and exact fractions for everything about the
 code and for comparisons of recorded decimals. The simulated draws and
@@ -335,6 +335,102 @@ ok("B7-twin", sum(1 for s in snr if s < 0) == 4,
    "BOUNDED: twin: four of the five signs are negative; counting signs chosen post-hoc cannot independently validate a sign-flip model.")
 
 
+def middle(values):
+    return values[(len(values)-1)//2], values[len(values)//2]
+
+
+def speed_test(south, north):
+    """Compare medians of speeds given sorted squares in (0.1 km/s)^2."""
+    from math import isqrt
+    if not south or not north:
+        return "missing"
+    # Each speed is sqrt(n)/10. Keep both central readings, duplicating
+    # the middle one for odd lengths. Take roots before averaging.
+    terms = middle(north) + middle(south)
+    gap = 20*17
+    # A nonzero sum of four signed integer radicals minus an integer
+    # has magnitude >= 1/B**15 (see the degree argument in the guide).
+    bound = abs(gap) + sum(isqrt(q)+1 for q in terms)
+    scale = 4*bound**15 + 1
+    a,b,c,d = (isqrt(q*scale**2) for q in terms)
+    z = a+b-c-d-gap*scale
+    return "above" if z>2 else "below" if z < -2 else "equal"
+
+
+def check_ulysses(root):
+    """Replay the historical count as a constraint, with no choice of a best window."""
+    from bisect import insort
+    from hashlib import sha256
+    records = []
+    for year,digest in ((1994,"c185a4dedd9fd29e717bab0b8668f6c1c01dc978231f3656a901fb5ef3400beb"),
+                        (1995,"ba22201a14fc16d939c7293a8f62611300e8409c20a1385af615888e6a68bd95")):
+        data = (root/f"hourav_{year}.asc").read_bytes()
+        if sha256(data).hexdigest() != digest:
+            raise ValueError(f"expected the cited SWOOPS edition for {year}")
+        for line in data.decode("ascii").splitlines():
+            y,day,h,m,s,_,lat,_,proton,alpha,_,_,vr,vt,vn = line.split()
+            if Fraction(proton)<=0 or Fraction(alpha)<0 or (year==1994 and int(day)==52 and 11<=int(h)<=17):
+                continue
+            norm = sum((10*Fraction(v))**2 for v in (vr,vt,vn))
+            assert norm.denominator==1 and int(y)+1900==year and (m,s)==("30","00")
+            records.append(((year,int(day),int(h)),Fraction(lat),norm.numerator))
+    assert all(a[0]<b[0] for a,b in zip(records,records[1:]))
+    # A limit changes the selected rows only at an attained latitude.
+    # Include every occurrence at the boundary before checking the count.
+    from itertools import groupby
+    length = 9840
+    begin, end = len(records), -1
+    by_latitude = sorted(range(len(records)),key=lambda i: -abs(records[i][1]))
+    for angle,indices in groupby(by_latitude,key=lambda i: abs(records[i][1])):
+        for i in indices:
+            if records[i][1]<=0:
+                begin = min(begin,i)
+            if records[i][1]>=0:
+                end = max(end,i)
+        if angle in (80,75) or end+1-begin == length:
+            print("Limit",angle,"first and last (year, day, hour at :30)",
+                  records[begin][0],records[end][0],"count",end+1-begin)
+            for lo,hi in ((-90,-60),(-20,20),(60,90)):
+                values = sorted(v for _,lat,v in records[begin:end+1] if lo<=lat<hi)
+                print("  zone",lo,hi,"hours",len(values),"central squares",middle(values))
+
+    south, north = [], []
+    def change(row,remove=False):
+        _,lat,v = row
+        if -60<=lat<60:
+            return
+        values = south if lat < -60 else north
+        if remove:
+            values.remove(v)
+        else:
+            insort(values,v)
+
+    verdicts = Counter()
+    for i,row in enumerate(records):
+        change(row)
+        if i>=length:
+            change(records[i-length],remove=True)
+        if i+1>=length:
+            verdicts[speed_test(south,north)] += 1
+    print("Windows of",length,"records compared with 17 km/s",dict(verdicts))
+    return verdicts == {"above":3146,"below":1979,"missing":2361}
+
+
+ok("B-window", speed_test([100],[32400])=="equal"
+   and speed_test([100],[32401])=="above" and speed_test([100],[32399])=="below"
+   and speed_test([1,9],[172**2])=="equal" and speed_test([],[0])=="missing",
+   "distinguish a missing pole, an exact tie and both neighboring squared speeds")
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ulysses", type=Path, help="directory with the two SWOOPS hourly files")
+    target = parser.parse_args().ulysses
+    if target is not None:
+        ok("B-window-archive",check_ulysses(target),"all contiguous windows of the recorded length")
+    else:
+        print("SWOOPS files not requested. Use --ulysses DIR for the archive comparison.")
+
+
 def anchored_cost(groups):
     # Each group has one strictly largest magnitude. Verify R times
     # the proposed solution equals the original measurements exactly.
@@ -628,75 +724,94 @@ def parity(x):
 rules = tuple(sections)
 whole = (1 << len(rules)) - 1
 splits = {}
-for syndrome, mask in product(range(1,8), range(128)):
-    a = sum(parity(mask & sections[b][syndrome]) << i for i,b in enumerate(rules))
+for probe, mask in product(range(1,8), range(128)):
+    a = sum(parity(mask & sections[b][probe]) << i for i,b in enumerate(rules))
     if a and a != whole:
-        splits.setdefault(min(a,whole^a), (syndrome,mask))
-questions = tuple(splits)
+        splits.setdefault(min(a,whole^a), (probe,mask))
 
 
-def fits(c, depth):
-    return bin(c).count("1") <= 2**depth
+def size(part):
+    return bin(part).count("1")
 
 
-def fixed(groups, depth, start=0):
-    if all(fits(c,0) for c in groups):
+def prefix_possible(groups, probes, left):
+    """Can these fixed probes fit the remaining budget, including follow-up?"""
+    if not probes:
         return True
-    if not depth:
-        return False
-    for j in range(start,len(questions)):
-        a = questions[j]
-        children = [d for c in groups for d in (c&a,c&~a) if d]
-        if all(fits(d,depth-1) for d in children) and fixed(children,depth-1,j+1):
-            return True
+    for yes in local[probes[0]]:
+        children = [c for g in groups for c in (g & yes, g & ~yes) if c]
+        if all(size(c) <= 2**(left-1) for c in children):
+            if prefix_possible(children, probes[1:], left-1):
+                return True
     return False
 
 
-@lru_cache(None)
-def decision(c, depth):
-    if not fits(c,depth):
-        return None
-    if fits(c,0):
-        return rules[c.bit_length()-1]
-    for a,(s,m) in splits.items():
-        if m & (m-1):
-            continue
-        pos = sum(1<<i for i,b in enumerate(rules) if parity(sections[b][s]&m))
-        if not c&pos or not c&~pos:
-            continue
-        zero = decision(c&~pos,depth-1)
-        if zero is not None:
-            one = decision(c&pos,depth-1)
-            if one is not None:
-                return (s,m,zero,one)
-    return None
+# A question may use any Boolean function of ONE correction. Its answer
+# must be constant on all rules producing that same correction. Combining
+# different incidents first would instead allow a five-bit basis index.
+bits = (len(rules)-1).bit_length()
+local = {}
+for s in range(1,8):
+    classes = {}
+    for j,basis in enumerate(rules):
+        response = sections[basis][s]
+        classes[response] = classes.get(response,0) | (1 << j)
+    # Two questions on this syndrome leave the entire singleton class
+    # together. The other three bits cannot name its twelve members.
+    unit = classes.pop(1 << (s-1))
+    assert size(unit) > 2**(bits-2)
+    assert sorted(map(size,classes.values())) == [1,1,1,1,4,4,4]
+    # The classes partition the rules. Their bit masks have disjoint
+    # supports, so integer addition here is exactly set union.
+    local[s] = [part for k in range(len(classes)+1)
+                for subset in combinations(classes.values(),k)
+                if size(part := unit + sum(subset)) <= 2**(bits-1)]
+    assert len(local[s]) == 19
+assert prefix_possible([whole], (1,2,3), bits)
+assert not any(prefix_possible([whole], probes, bits)
+               for probes in combinations(local, bits-1))
 
 
-tree = decision(whole,5)
-six = [(j,1 << (j-1)) for j in range(1,7)]
-ok("C6", len(splits)==105 and len({tuple(parity(row[s]&m) for s,m in six)
-    for row in sections.values()})==28 and not fixed([whole],5),
-    "105 distinct binary partitions, six fixed questions suffice and five fail")
-paths = {}
-for b,row in sections.items():
-    node = tree
-    path = ''
-    while isinstance(node,tuple):
-        s,m,left,right = node
-        bit = parity(row[s]&m)
-        path += str(bit)
-        node = (left,right)[bit]
-    if node != b or len(path)>5:
-        raise ArithmeticError("wrong rule at leaf")
-    paths[b] = path
-ok("C6-twin", len(set(paths.values()))==28 and 2**4 < len(rules),
-   "five adaptive bits recover all 28 rules, four bits cannot")
-print("C6 (syndrome, mask, zero, one), leaves are basis masks:", tree)
+def ask(row, toggle, watch):
+    return row[toggle] >> (watch-1) & 1
 
-for size in range(8):
-    for probes in combinations(range(1,8),size):
+
+def last_two(first):
+    """Use only the initial three membership reports, never the actual rule."""
+    inside = [i for i,v in enumerate(first,1) if v]
+    if len(inside)==2:
+        return tuple((4,i) for i in inside)
+    if len(inside)==1:
+        other = next(i for i in (1,2,3) if i != inside[0])
+        return ((4,4),(4^other,4^other))
+    if not inside:
+        return ((1,4),(2,4))
+    raise ValueError("the entire line cannot be a basis")
+
+
+leaves = {}
+for basis,row in sections.items():
+    before = tuple(ask(row,i,i) for i in (1,2,3))
+    after = tuple(ask(row,*probe) for probe in last_two(before))
+    leaves.setdefault(before,{})[after] = basis
+assert len(leaves)==7 and all(len(group)==4 for group in leaves.values())
+for before,group in sorted(leaves.items()):
+    print("C6 first answers",before,"then (toggle, watch)",last_two(before),
+          "final answers to basis masks",sorted(group.items()))
+ok("C6", len(splits)==105 and bits==5 and
+   len({tuple(ask(row,i,i) for i in range(1,7)) for row in sections.values()})==len(rules),
+   "six fixed probes suffice. Even four fixed local questions followed by one adaptive bit fail")
+# An unrestricted observer can distinguish the bases from three joint
+# responses. The resulting index need not be a bit of any one response.
+combined = {tuple(row[s] for s in (1,2,4)) for row in sections.values()}
+ok("C6-twin", len(combined)==len(rules)==sum(map(len,leaves.values()))
+   and len({tuple(ask(row,i,i) for i in range(1,6)) for row in sections.values()})<len(rules),
+   "five bits suffice with feedback after three, or as an unrestricted joint label")
+
+for count in range(8):
+    for probes in combinations(range(1,8),count):
         signatures = {tuple(solve[i] for i in probes) for solve in sections.values()}
-        span = {reduce(xor, subset, 0) for n in range(size+1) for subset in combinations(probes,n)}
+        span = {reduce(xor, subset, 0) for n in range(count+1) for subset in combinations(probes,n)}
         if (len(signatures) == 28) != (len(span) == 8):
             raise AssertionError("incorrect separating probe criterion")
 
@@ -737,5 +852,5 @@ ok("D2", all(abs(Fraction(x) - Fraction(old)) < Fraction(1, 200)
 print()
 if FAILED:
     raise SystemExit(f"FAIL  {len(FAILED)} statement(s) broken: {', '.join(FAILED)}")
-print("PASS  every statement holds and every twin fails as it should.")
+print("PASS  requested comparisons and deliberate failure checks completed.")
 print("Exact finite-code checks: A0–A14, C1–C6. Analytic ISW checks: D1–D2. Recomputed numerical checks: B1, B1-fix, B6, B7. Isolated-row comparisons (not joint verdicts): B2–B5, B7-twin.")
