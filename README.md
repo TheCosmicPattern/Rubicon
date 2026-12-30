@@ -12,11 +12,23 @@ There are 28 ways to choose three independent check positions among seven. Each 
 
 ### What does a previous answer buy?
 
-Watch just **one position** of the correction per incident. The same unknown basis is used throughout. Start each experiment from a completed record. Toggle position 1 and ask whether the rule corrects position 1. If yes, toggle 2 next and watch 1. If no, toggle 2 next and watch 2. Continuing this way, **five binary answers always suffice**. Four cannot name 28 alternatives. [C6](verify_rubicon.py) prints the whole tree and replays every leaf. At each node the first number is the toggled position, the second a bit mask with position 1 in the low bit. The children follow in order 0, 1. Leaves encode the computed positions by the same mask.
+**Five answers suffice with one chance to change the questions. Six are necessary if every question is fixed in advance.** Each question asks for one bit of information about **one correction**. An observer with the rule itself could just number the 28 choices and send five bits.
 
-Commit to all questions before the first answer and **six are necessary**, even allowing an arbitrary parity of correction bits per question. Six suffice by toggling each position from 1 through 6 and watching that position. A yes means precisely that it belongs to the basis. Its unit correction is then the unique solution supported there. Three positions must belong, so the seventh is determined.
+Use the positional labels 1 to 7, written in binary. The three computed positions form a basis. Each trial starts from a valid record with the same unknown rule. Toggle position $s$. The rule flips back the unique subset of its basis whose labels have XOR $s$. Watching position $s$ itself therefore tests membership in the basis.
 
-Here is the finite lower-bound proof by exhaustion. Each change has one of seven nonzero syndromes or gives no information. Pair each with all 128 parity masks and identify complementary splits. Exactly 105 nonconstant partitions remain. A fixed experiment refines *every* current class by the same partition. C6 tries partitions in increasing index order since fixed refinements commute and repetitions add nothing. A class larger than $2^k$ cannot be separated in $k$ remaining bits. No five partitions reach singletons. The adaptive experiment instead selects the next partition separately inside each attained class. The first answer changes the operation that follows. [Return to the general comparison](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/RESEARCH.md#what-does-a-previous-answer-change).
+**Try three questions together.** Test membership at 1, 2 and 3. They cannot all belong since $1\oplus2=3$. Set the last two questions together from these answers. Write $V=\{4,5,6,7\}$.
+
+- **Two yeses.** Toggle 4 in each trial. Watch one of the known members each time. The answer bits tell which of them combine with the unknown member of $V$ to give 4. XOR those labels with 4 to recover it.
+- **One yes at $p$.** Pair the elements of $V$ by $v\leftrightarrow v\oplus p$. Taking both from one pair would make the basis dependent. Test membership at one position from each pair.
+- **Three noes.** Three of the four in $V$ belong. Toggle 1 and then 2, watching 4 both times. A toggle $s$ pairs each $v$ with $v\oplus s$. Only one pair is intact. It contains 4 unless the missing position is 4 or $4\oplus s$. Thus two noes mean 4, just the first no means 5, just the second means 6, and two yeses mean 7.
+
+Each branch has four possible endings. Four bits in total cannot distinguish 28 choices. [C6](verify_rubicon.py) prints the seven branches with the corresponding basis masks, position 1 in the low bit.
+
+**Could we wait until after four answers?** Even an arbitrary yes/no function of each individual correction fails. For a fixed nonzero syndrome, twelve rules give the same one-position correction. Repeating that syndrome among the first four questions would leave those twelve rules with only three other bits. A zero syndrome gives no distinction.
+
+The other corrections for that syndrome have multiplicities $4,4,4,1,1,1,1$. There are three pairs with that XOR, each extendible to a basis in four ways. A three-position correction names its basis. Call the answer on the twelve rules yes. With four other bits, at most sixteen rules may answer yes. We may therefore add any subset of the four singletons or exactly one group of four. That leaves $16+3=19$ choices per syndrome.
+
+For every four distinct syndromes, C6 tries these choices. After $j$ questions it discards a choice if more than $2^{5-j}$ rules still agree anywhere. No four leave at most two rules in every class. One more bit is too late. Six fixed membership tests suffice since the basis has size three. [Where feedback saves nothing](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/RESEARCH.md#what-does-a-previous-answer-change).
 
 ## Outstanding Findings
 
