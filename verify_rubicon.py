@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Check the [7,4,3]/[8,4,4] finite code, replay the numerical comparisons, and test the registered ISW expression.
 
-Separates exact finite-code invariants (Section A & Section C, each paired with
-its failing twin) from isolated-row floating-point comparisons (Section B) and
-analytic properties of the registered ISW model (Section D).
+Separates exact finite-code invariants (A, C), arithmetic on the reported
+decimals and conditional simulations (B), and properties of the registered
+ISW model (D).
 
     python3 -I verify_rubicon.py
 
 Standard library only. Integers and exact fractions for everything about the
-code. The numerical comparisons, simulations, and model evaluations use floating point.
+code and for comparisons of recorded decimals. The simulated draws and
+the kernels in the registered experiment use floating point.
 """
+from bisect import bisect_left
+from collections import Counter
 from fractions import Fraction
+from pathlib import Path
 from itertools import combinations, permutations, product
 from math import comb, exp, log
 import os
@@ -54,12 +58,28 @@ def add(x, y):
 CODE = [x for x in WORDS if syndrome(x) == (0, 0, 0)]
 CODESET = set(CODE)
 print("A. The code")
-PRINTED = """0000000 0100101 1000110 1100011 0001111 0101010 1001001 1101100
-             0010011 0110110 1010101 1110000 0011100 0111001 1011010 1111111""".split()
-ok("A0", {tuple(int(ch) for ch in w) for w in PRINTED} == CODESET,
+# A second list in the verifier can agree with H even after the actual
+# table loses a word. A shuffled table is fine. A duplicate is not.
+guide = Path(__file__).with_name("README.md").read_text(encoding="utf-8")
+start, end = "<!-- words-start -->", "<!-- words-end -->"
+if guide.count(start) != 1 or guide.count(end) != 1 or guide.index(end) < guide.index(start):
+    raise ValueError("missing or ambiguous word table")
+table = guide.split(start)[1].split(end)[0].strip()
+fence = chr(96)*3
+if not table.startswith(fence+"text\n") or not table.endswith("\n"+fence):
+    raise ValueError("the word table needs a single text block")
+PRINTED = table.removeprefix(fence+"text\n").removesuffix("\n"+fence).split()
+
+
+def agrees(words):
+    return sorted(words) == ["".join(map(str, w)) for w in CODE]
+
+
+ok("A0", agrees(PRINTED),
    "the sixteen words printed on the front page are exactly the words that pass the three checks")
-ok("A0-twin", {tuple(int(ch) for ch in w) for w in PRINTED[:-1] + ["1111110"]} != CODESET,
-   "twin: with one position of one printed word changed, they are not")
+ok("A0-twin", agrees(PRINTED[::-1]) and not agrees(PRINTED[:-1]+PRINTED[:1]) and
+   not agrees(PRINTED+PRINTED[:1]) and not agrees(PRINTED[:-1]+["1111110"]),
+   "order is free, but replacing, repeating or changing a word fails")
 ok("A1", len(CODE) == 16 and len(WORDS) - len(CODE) == 112, "16 of the 128 seven-bit words pass all three checks; 112 do not")
 ok("A2", all(add(x, y) in CODESET for x in CODE for y in CODE)
    and min(dist(x, y) for x, y in combinations(CODE, 2)) == 3,
@@ -108,8 +128,10 @@ ok("A8", total == 192, "the checks that fail, summed over all 128 words: 192")
 ok("A8-twin", sum(sum(syndrome(x, other)) for x in WORDS) == 192,
    "BOUNDED: twin: three checks that each read a single bit also give 192. It is a count that holds for any "
    "three nonzero checks (each fails for half of all words), not a quantity this code conserves")
-# The same actual affine scene supplies constants, multiplicities and opposition.
+
+
 def check_weight_moments(checks, d):
+    """Compare actual affine readings, including repeats and complements."""
     weights = [sum((sum((a >> b & 1) * (x >> b & 1) for b in range(d)) + c) % 2
                    for a, c in checks) for x in range(1 << d)]
     mean = sum(map(Fraction, weights)) / len(weights)
@@ -208,116 +230,158 @@ ok("A14-twin", unread == 4096,
    "4096 words, a strictly larger code")
 
 # --------------------------------------------------------------------------
-# B. Isolated-row numerical comparisons: (name, measured value, base, exponent)
+# B. Keep decimal inputs intact. The menu assigns one power per row.
+#    Whether several rows can share a single base is a different test.
 # --------------------------------------------------------------------------
-BASES = {"R3_check": Fraction(3, 7), "R3_info": Fraction(4, 7), "R3_cross": Fraction(12, 49),
-         "R4_check": Fraction(4, 15), "R4_info": Fraction(11, 15), "R4_cross": Fraction(44, 225)}
+BASES = {}
+for r in (3, 4):
+    share = ratios[r-1]
+    BASES[f"R{r}_info"] = share
+    BASES[f"R{r}_check"] = 1-share
+    BASES[f"R{r}_cross"] = share*(1-share)
 ROWS = [
-    ("mass step", 0.033, "R4_info", 11), ("H0 tension, fractional", 0.0831, "R4_info", 8),
-    ("H0 Planck uncertainty", 0.0074, "R4_cross", 3), ("H0 SH0ES uncertainty", 0.0142, "R3_check", 5),
-    ("strong coupling uncertainty", 0.0076, "R4_cross", 3), ("CMB temperature uncertainty", 2.09e-4, "R3_check", 10),
-    ("Earth g surface variation", 0.007, "R4_info", 16), ("fine structure 1/alpha", 137.036, "R4_cross", -3),
-    ("strong coupling", 0.1179, "R4_info", 7), ("matter density", 0.315, "R3_info", 2),
-    ("baryon to matter ratio", 0.157, "R4_info", 6), ("tau to muon mass ratio", 16.817, "R3_cross", -2),
-    ("weak mixing angle", 0.23122, "R3_cross", 1), ("G Birge ratio", 5.0, "R4_cross", -1),
-    ("top to Higgs mass ratio", 1.379, "R4_info", -1), ("muon g-2 uncertainty", 1.27e-7, "R4_check", 12),
-    ("alpha uncertainty", 1.5e-10, "R4_info", 73),
+    ("mass step", "0.033", "R4_info", 11), ("H0 tension, fractional", "0.0831", "R4_info", 8),
+    ("H0 Planck uncertainty", "0.0074", "R4_cross", 3), ("H0 SH0ES uncertainty", "0.0142", "R3_check", 5),
+    ("strong coupling uncertainty", "0.0076", "R4_cross", 3), ("CMB temperature uncertainty", "2.09e-4", "R3_check", 10),
+    ("Earth g surface variation", "0.007", "R4_info", 16), ("fine structure 1/alpha", "137.036", "R4_cross", -3),
+    ("strong coupling", "0.1179", "R4_info", 7), ("matter density", "0.315", "R3_info", 2),
+    ("baryon to matter ratio", "0.157", "R4_info", 6), ("tau to muon mass ratio", "16.817", "R3_cross", -2),
+    ("weak mixing angle", "0.23122", "R3_cross", 1), ("G Birge ratio", "5.0", "R4_cross", -1),
+    ("top to Higgs mass ratio", "1.379", "R4_info", -1), ("muon g-2 uncertainty", "1.27e-7", "R4_check", 12),
+    ("alpha uncertainty", "1.5e-10", "R4_info", 73),
 ]
-EXACT = [("G expansion factor", 2.5, Fraction(5, 2)), ("W to Z mass ratio", 0.8814, Fraction(7, 8))]
-MENU = sorted({(float(b) ** n, k, n) for k, b in BASES.items() for n in range(-80, 81) if n})
+MENU = sorted(b**n for b in BASES.values() for n in range(-80, 81) if n)
 
 
-def off(pred, meas):
-    return abs(pred - meas) / meas * 100
-
-
-def best(meas):
-    return min(MENU, key=lambda m: off(m[0], meas))
+def residual(pred, meas):
+    return 100 * (pred - meas) / meas
 
 
 print("\nB. The measurements")
-print("   Scope boundary: B2 to B5 and B7-twin score each row in isolation against independent floating-point draws, dropping shared relations across rows (e.g. 11/15 in B5/B6, shared Omega_m). They are isolated-row comparisons, not joint verdicts; the exact arithmetic of B1, B1-fix, B6, and the five measured values of B7 stands.")
-offs = [off(float(BASES[k]) ** n, m) for _, m, k, n in ROWS] + [off(float(p), m) for _, m, p in EXACT]
-avg = sum(offs) / len(offs)
-ok("B1", len(offs) == 19 and abs(avg - 1.60) < 0.01,
-   f"the nineteen assignments recomputed: average offset {avg:.2f}%")
-ok("B1-fix", abs(off(7 / 8, 0.8814) - 0.73) < 0.01,
-   "7/8 against 0.8814 is 0.73% off, giving the 19-row mean offset of 1.60%")
-is_best = [off(float(BASES[k]) ** n, m) <= off(best(m)[0], m) + 1e-12 for _, m, k, n in ROWS]
-ok("B2", all(is_best),
-   "BOUNDED: every one of the seventeen power assignments is the closest value the whole menu offers "
-   "(six bases, whole exponents from -80 to 80). The first version called them deduced, with no fitting; "
-   "a deduced exponent and a best-fit exponent cannot be told apart from these rows")
+print("   B2 through B5 and B7-twin remain isolated comparisons. See CHANGES.md for the hold.")
+powers = {name: (BASES[k]**n, Fraction(value)) for name, value, k, n in ROWS}
+assigned = {**powers, "G expansion factor": (Fraction(5, 2), Fraction("2.5")),
+            "W/Z": (Fraction(7, 8), Fraction("0.8814"))}
+signed = {name: residual(p, x) for name, (p, x) in assigned.items()}
+avg = sum(map(abs, signed.values())) / len(signed)
+ok("B1", len(assigned) == len(ROWS)+2 == 19 and Fraction("1.595") < avg < Fraction("1.596"),
+   "mean absolute offset over the nineteen assigned values is between 1.595% and 1.596%")
+ok("B1-fix", signed["W/Z"] == Fraction(-3200, 4407),
+   f"7/8 against 0.8814 gives signed offset {signed['W/Z']}%")
+ok("B2", all(abs(p-x) == min(abs(q-x) for q in MENU) for p, x in powers.values()),
+   "Every assigned power is nearest in this menu. These rows cannot identify how it was selected.")
 
-# The question not asked: the same menu against numbers that mean nothing.
+
+def sampled_offset():
+    # Replay the seeded log-uniform draw. Compare the actual sampled
+    # value to its two neighbours without rounding the powers first.
+    x = Fraction(exp(rng.uniform(log(1e-10), log(200))))
+    i = bisect_left(MENU, x)
+    return min(abs(residual(p, x)) for p in MENU[max(0, i-1):i+1])
+
+
 rng = Random(142857)
-lo, hi = log(1e-10), log(200.0)
+sample = sorted(sampled_offset() for _ in range(4000))
+threshold = sum(abs(signed[name]) for name in powers)
 
 
-def meaningless():
-    return exp(rng.uniform(lo, hi))
+def frequency(k, trials):
+    hits = 0
+    for _ in range(trials):
+        pick = sorted(sample[rng.randrange(len(sample))] for _ in range(k))[:len(powers)]
+        hits += sum(pick) <= threshold
+    return Fraction(hits, trials)
 
 
-sample = []
-for _ in range(4000):
-    t = meaningless()
-    sample.append(off(best(t)[0], t))
-sample.sort()
-typical = sample[len(sample) // 2]
-power_avg = sum(offs[:17]) / 17
-trials, hits = 20000, 0
-for _ in range(trials):
-    pick = [sample[rng.randrange(len(sample))] for _ in range(17)]
-    hits += sum(pick) / 17 <= power_avg
-p_fixed = hits / trials
-ok("B3", 3.0 < typical < 5.0 and p_fixed < 0.001,
-   f"a log-uniform draw between 1e-10 and 200 is matched by the menu to within {typical:.2f}% "
-   f"half the time and to within {sample[int(len(sample) * 0.9)]:.2f}% nine times in ten; the seventeen rows average "
-   f"{power_avg:.2f}%. In {hits} of {trials} simulated trials, seventeen draws did at least as well. "
-   "This frequency is conditional on the stated sampling model.")
+p_fixed = frequency(len(powers), 20000)
+ok("B3", 3 < sample[len(sample)//2] < 5 and p_fixed < Fraction(1, 1000),
+   f"fraction matching or improving on the assigned offsets in 20000 simulated trials of seventeen draws, {p_fixed}")
+p25, p30, p40 = (frequency(k, 4000) for k in (25, 30, 40))
+ok("B4", p_fixed < Fraction(1, 100) < p30 < p40,
+   f"keeping seventeen of 25, 30 or 40 gives {p25}, {p30}, {p40}. The original selection is unknown.")
 
+(mass, x), (excess, y) = powers["mass step"], powers["H0 tension, fractional"]
+b = Fraction(11, 15)
+lo, hi = x - Fraction(".010"), x + Fraction(".010")
+ok("B5", lo < mass == b**11 < hi and
+   Fraction(".0325") < Fraction(".7324")**11 < Fraction(".7343")**11 < Fraction(".0335"),
+   "even the last printed digit of the mass step admits bases separated by over 2000 ppm of 11/15")
+near, far = Fraction("67.4"), Fraction("73.0")
+h0 = near * (1 + excess)
+ok("B6", excess == b**8 and h0 == Fraction(935933083522, 12814453125),
+   f"67.4 times (1 + (11/15)^8) gives {h0}. The exponent is a postulate.")
+# One base requires one joint equality. Two separately recovered roots
+# always reproduce their own rows and cannot check one another.
+z = far / near - 1
+ok("B-shared", mass**8 == excess**11 and mass**3/excess**4 == b
+   and y-z == Fraction(47, 3370000) and lo**8 < z**11 < y**11 < x**8 < hi**8,
+   f"the two central values fail the common-base test. Both {y} and {z} admit a mass inside its interval.")
 
-def p_screened(k):
-    """Chance that the best 17 of k meaningless numbers average at least as well as the rows."""
-    h = 0
-    for _ in range(4000):
-        pick = sorted(sample[rng.randrange(len(sample))] for _ in range(k))[:17]
-        h += sum(pick) / 17 <= power_avg
-    return h / 4000
-
-
-p25, p30, p40 = p_screened(25), p_screened(30), p_screened(40)
-ok("B4", p_fixed < 0.01 < p30 < p40,
-   f"BOUNDED: keeping the best seventeen of 25, 30 or 40 draws gives simulated frequencies "
-   f"{p25:.2f}, {p30:.2f}, {p40:.2f}. "
-   "The first version keeps no record of how many were looked at, so its 'p < 0.00001' and '9.3 sigma' cannot be stated")
-
-root_lo, root_hi = 0.023 ** (1 / 11), 0.043 ** (1 / 11)
-round_ppm = (0.0335 ** (1 / 11) - 0.0325 ** (1 / 11)) / (11 / 15) * 1e6
-ok("B5", root_lo < 11 / 15 < root_hi and round_ppm > 2000,
-   f"BOUNDED: the 'irrational base 0.73336, 30 parts per million from 11/15' is the eleventh root of 0.033. "
-   f"That measurement is 0.033 plus or minus 0.010, whose eleventh roots run from {root_lo:.4f} to {root_hi:.4f}; "
-   f"rounding to two figures alone moves the root by {round_ppm:.0f} parts per million")
-h0 = 67.4 * (1 + (11 / 15) ** 8)
-ok("B6", abs(h0 - 73.04) < 0.005,
-   f"arithmetic kept: 67.4 x (1 + (11/15)^8) = {h0:.2f} against 73.0 measured. The exponent 8 is the menu's best fit "
-   "for that row (B2); the deposited copy declares it a postulate, which is one fitted number honestly named")
-
-# Five-bin ISW cross-correlation amplitudes and quoted errors.
-ISW = [(1.1521e-05, 5.5569e-05), (-2.8673e-06, 7.0982e-05), (-8.8624e-06, 7.3278e-05),
-       (-3.0645e-06, 6.6477e-05), (-1.5830e-06, 6.3911e-05)]
-snr = [a / e for a, e in ISW]
+# The source decimals determine the marginal ratios. The five displayed
+# hundredths have a different sum of squares and supply no correlation.
+ISW = [("1.1521e-05", "5.5569e-05"), ("-2.8673e-06", "7.0982e-05"), ("-8.8624e-06", "7.3278e-05"),
+       ("-3.0645e-06", "6.6477e-05"), ("-1.5830e-06", "6.3911e-05")]
+snr = [Fraction(a) / Fraction(e) for a, e in ISW]
 sum_sq_standardized = sum(s * s for s in snr)
-hundredths = [round(100 * value) for value in snr]
-lower = sum(max(0, 2 * abs(n) - 1)**2 for n in hundredths) / 40000
-upper = sum((2 * abs(n) + 1)**2 for n in hundredths) / 40000
-ok("B7", hundredths == [21, -4, -12, -5, -2] and round(sum_sq_standardized, 3) == 0.062
-   and 0.052 < lower <= sum_sq_standardized <= upper and sum(n*n for n in hundredths) == 630,
-   f"OUTCOME: the five measured cross-correlations are {', '.join(f'{s:+.2f}' for s in snr)} of their own errors; "
-   f"the sum of their squared standardized amplitudes is {sum_sq_standardized:.3f}. "
-   "Testing the registered signal jointly requires the survey response and covariance across bins.")
+hundredths = [21, -4, -12, -5, -2]  # printed in the comparison in CHANGES.md
+lower = Fraction(sum(max(0, 2 * abs(n) - 1)**2 for n in hundredths), 40000)
+upper = Fraction(sum((2 * abs(n) + 1)**2 for n in hundredths), 40000)
+ok("B7", len(snr) == len(hundredths) and all(abs(200*s-2*n) < 1 for s, n in zip(snr, hundredths))
+   and lower <= sum_sq_standardized <= upper
+   and Fraction("0.06198215075") < sum_sq_standardized < Fraction("0.06198215076")
+   and sum(n*n for n in hundredths) == 630,
+   f"standardized amplitudes {snr}, diagonal sum of squares {sum_sq_standardized}")
 ok("B7-twin", sum(1 for s in snr if s < 0) == 4,
    "BOUNDED: twin: four of the five signs are negative; counting signs chosen post-hoc cannot independently validate a sign-flip model.")
+
+
+def anchored_cost(groups):
+    # Each group has one strictly largest magnitude. Verify R times
+    # the proposed solution equals the original measurements exactly.
+    cost = 0
+    for values in groups:
+        anchor = max(values, key=abs)
+        ratios = [v/anchor for v in values]
+        if sum(abs(t) == 1 for t in ratios) != 1:
+            raise ValueError("need a unique anchor in each group")
+        j = values.index(anchor)
+        for i, t in enumerate(ratios):
+            column = 1 if i == j else t*ratios[j]
+            if column*anchor != values[i]:
+                raise ArithmeticError("incorrect correlation witness")
+        cost += anchor**2
+    return cost
+
+
+p, n = max(snr), min(snr)
+free = anchored_cost([snr])
+positive = anchored_cost([[v for v in snr if v > 0], [v for v in snr if v < 0]])
+rho = Fraction(999, 1000)
+paired = ((p+n)**2/(1+rho) + (p-n)**2/(1-rho))/2
+coupled = sum_sq_standardized - p*p - n*n + paired
+ok("B7-pair", free == p*p < positive == p*p+n*n < sum_sq_standardized
+   and paired*(1-rho**2) == p*p+n*n-2*rho*p*n
+   and Fraction("53.88683") < coupled < Fraction("53.88684"),
+   f"same marginal errors, possible floors {free} and {positive}. At correlation {rho}, {coupled}")
+
+
+def vote_errors(n, forced):
+    """Majority error and error given unanimity, under two shared-error rules."""
+    shared, flip = Fraction(1, 10), Fraction(1, 5)
+    counts = [Fraction(0)]*(n+1)
+    for j in range(n+1):
+        weight = comb(n, j)*flip**j*(1-flip)**(n-j)
+        counts[j] += (1-shared)*weight
+        counts[n if forced else n-j] += shared*weight
+    return sum(counts[n//2+1:]), counts[n]/(counts[n]+counts[0])
+
+
+ok("votes", vote_errors(1, True) == (Fraction(7, 25),)*2
+   and vote_errors(1, False) == (Fraction(13, 50),)*2
+   and vote_errors(5, True)[1] == Fraction(1567, 6175)
+   and vote_errors(5, False)[1] == Fraction(1033, 10250)
+   and vote_errors(31, True)[1] > Fraction(99, 100)
+   and vote_errors(31, False)[1] < Fraction(11, 100), "same error rates, different meanings of unanimity")
 
 # --------------------------------------------------------------------------
 # C. Exact integer routing, [8,4,4] split-exact decomposition, carrier-bias
@@ -367,6 +431,50 @@ ok("C1-twin", fold_xor(bad_routed) != fold_xor(sample_bodies[1]),
 #   retained kernel residual = x ^ section_lift (lies in the extended code)
 EXT_CODE = [sum(bit << (7 - i) for i, bit in enumerate(c)) for c in ext]
 EXT_SET = set(EXT_CODE)
+
+
+def check_intersections():
+    # Keep all sixteen original choices in each slot. Intersect first,
+    # then restrict to the selected coordinates and compare with the
+    # independently restricted code. Equal restrictions retain multiplicity.
+    distribution = Counter({255: 1})
+    planes = [w for w in EXT_CODE if bin(w).count("1") == 4]
+    restrictions = []
+    for kept in range(256):
+        # Same number of surviving reports can hide the wrong plane.
+        # Check every bit pattern against the dual constraints at this address.
+        inside = [p for p in planes if p & kept == p]
+        legal = {w for w in range(256) if w & kept == w and
+                 all(bin(w & p).count("1") % 2 == 0 for p in inside)}
+        if legal != {w & kept for w in EXT_CODE}:
+            return False
+        restrictions.append(legal)
+    for t in (1, 2, 3, 4):
+        next_counts = Counter()
+        for word, multiplicity in distribution.items():
+            for x in EXT_CODE:
+                next_counts[word & x] += multiplicity
+        distribution = next_counts
+        h2 = (2**t-1)*(2**t-2)
+        h3 = h2*(2**t-4)
+        for kept, accepted in enumerate(restrictions):
+            actual = sum(n for w, n in distribution.items() if w & kept in accepted)
+            k = bin(kept).count("1")
+            if kept in planes or k == 5:
+                u, v = 4, 16
+            else:
+                u, v = {6: (6, 24), 7: (7, 28), 8: (8, 28)}.get(k, (0, 0))
+            if actual != 16**t - u*h3 - v*h2:
+                return False
+    return True
+
+
+ok("C2-intersection", check_intersections(),
+   "all retained sets, one through four inputs, including repeated inputs")
+three = [int(w, 2) for w in ("0100101", "1000110", "1110000")]
+ok("C2-intersection-twin", set(three) <= {c >> 1 for c in EXT_CODE}
+   and three[0] & three[1] & three[2] == 0 and all(bin(w).count("1") % 2 for w in three)
+   and 1 not in EXT_SET, "the common parity bit changes the verdict after three words")
 
 
 def q8(x):
@@ -453,6 +561,24 @@ ok("C4", LABEL == [1, 2, 4, 7, 3, 5, 6] and sorted(map(to_positional, range(128)
 ok("C4-twin", uncarried == 16 and len(code7 & positional_code) == 4,
    f"twin: read as the same integers without the move, the two syndromes agree on {uncarried}/128 words "
    f"({128 - uncarried}/128 differ) and the two sets of 16 code words share {len(code7 & positional_code)}")
+
+# When the log predates transport, both labels refer to the same bits.
+cells = {}
+for w in range(128):
+    cells.setdefault((syn_int(w), positional_syndrome(w)), []).append(w)
+returned = set()
+for (a, b), words in cells.items():
+    msg = (a >> 1) ^ (b >> 1)
+    high = (b >> 1) ^ msg
+    recovered_a = (high << 1) | ((b & 1) ^ (high >> 1))
+    recovered_b = (((a >> 1) ^ msg) << 1) | ((a & 1) ^ (a >> 2))
+    for rank, word in enumerate(words):
+        if (cells[recovered_a, b][rank] == cells[a, recovered_b][rank] == word):
+            returned.add(word)
+ok("C4-log", set(cells) == {(a, b) for a, b in product(range(8), repeat=2)
+                           if (b & 1) == ((a & 1) ^ (a >> 2))}
+   and all(len(v) == 4 for v in cells.values()) and 15 in cells[0, 4] and 19 in cells[0, 6]
+   and returned == set(range(128)), "two bits restore the other label and two more restore the word")
 
 # C5. In positional coordinates, keep the full correction, not just its syndrome.
 from functools import lru_cache
@@ -577,6 +703,19 @@ for size in range(8):
 # This tests an approximate model calculation, not an observed signal.
 from runpy import run_path
 isw = run_path(os.path.join(os.path.dirname(__file__), "isw_prediction.py"))
+for missing in (0, -1, float("nan"), float("inf")):
+    try:
+        isw["contrast"](missing, 1)
+    except ValueError:
+        continue
+    raise AssertionError("nonpositive or unavailable baseline gave a numerical prediction")
+if isw["contrast"](1, 0) != (0, -100):
+    raise AssertionError("lost the genuine zero numerator")
+edges = (20, 100, 200, 300, 400, 600)
+for low, high in zip(edges, edges[1:]):
+    grid = tuple(isw["sample_bin"](low/200, high/200, .005, indexed=True))
+    if grid != tuple(i/200 for i in range(low, high)):
+        raise ArithmeticError("wrong decimal-grid occurrence")
 f, slope = isw["relative_enhancement"], isw["relative_log_slope"]
 ok("D1", all(f(z) > 0 and slope(z) < 0 for z in (0, .1, .5, 1, 1.5, 2, 3, 10))
    and slope(21.246) < 0 < slope(21.247) and f(30) > f(21.247),
@@ -588,9 +727,12 @@ point_excess = []
 for z in (0.5, 0.7, 2.0):
     baseline = isw["isw_kernel_lcdm"](z)
     modified = isw["isw_kernel_ogsi"](z)
-    point_excess.append(format(100 * (modified / baseline - 1), ".2f"))
-ok("D2", point_excess == ["2.02", "1.79", "0.61"],
-   f"registered point excesses (%) at z = 0.5, 0.7 and 2.0: {', '.join(point_excess)}")
+    if modified != baseline * (1 + f(z)):
+        raise ArithmeticError("point prediction left the registered multiplier")
+    point_excess.append(isw["contrast"](baseline, modified)[1])
+ok("D2", all(abs(Fraction(x) - Fraction(old)) < Fraction(1, 200)
+             for x, old in zip(point_excess, ("2.02", "1.79", "0.61"))),
+   f"registered point excesses (%) at z = 0.5, 0.7 and 2.0: {point_excess}")
 
 print()
 if FAILED:

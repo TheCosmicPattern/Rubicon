@@ -2,7 +2,7 @@
 
 > **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [`Rubicon`](README.md) › **`CHECKED.md`** · [Horizon & Eversion](HORIZON_AND_EVERSION.md) · [Changes](CHANGES.md) · [Ethical Use](ETHICAL_USE.md)
 
-Verified under Python 3.9+ with `python3 -I verify_rubicon.py`, the `-O` / `PYTHONOPTIMIZE=1` refusal checks, and `python3 -I isw_prediction.py`. Each row below records the claim, the command that reproduces it, and the reasoning or independent check beyond the command passing. Historical revision details live in [`CHANGES.md`](CHANGES.md).
+Run `python3 -I verify_rubicon.py` from the download. It compares [the word table](README.md#words) with the check equations, including multiplicities. `C2-intersection` tests every observation set in [the intersection problem](HORIZON_AND_EVERSION.md#which-places-can-disappear-together). Use `python3 -I isw_prediction.py` for the numerical model. The [correction record](CHANGES.md) preserves earlier claims.
 
 ## The code
 
@@ -68,20 +68,41 @@ For $1\le t\le2.9$ the subtracted term is at least $1.3/2.9>4/11>\log(15/11)$; f
 
 For a nonnegative bin response $w$ and positive baseline kernel $K$, the model excess is $\int wKf/\int wK$ whenever the denominator is positive. It lies within the range of $f$ on that support, and the nonoverlapping registered bins inherit its decrease. A signed correlation estimator need not preserve this implication. An observational test compares the templates under the same actual response and covariance.
 
-**Reproducing the printed total.** The registered calculator advances a floating-point redshift by 0.005 while it is below each upper boundary. It takes 80, 100, 101, 101 and 201 samples in the five bins. The extra samples fall just below the nominal right boundaries. This produces a total excess of 1.674202%. To use the intended number of left endpoints in each bin, evaluate the same kernels at `lo + i * 0.005` for `i in range(round((hi - lo) / 0.005))`. The counts become 80, 100, 100, 100 and 200. The excess becomes 1.676373%. Both totals round to the printed 1.7%. The difference measures the effect of these sampling conventions on the model calculation.
+**Reproducing the printed total.** [The calculator](isw_prediction.py) runs the same two kernels on both grids. The registered comparison repeatedly adds 0.005 in floating point. This includes a sample just below each of three upper boundaries. Read `bins` in the JSON for the 80, 100, 101, 101 and 201 samples. In `indexed_grid` a point belongs when its decimal start plus an integer multiple of the decimal step is strictly below the upper boundary, before conversion for numerical evaluation. That gives 80, 100, 100, 100 and 200 samples. The totals differ (1.674202% and 1.676373% at six decimals) despite both printing as 1.7% at one decimal. The point, bin and total comparisons all require a positive baseline. A missing denominator cannot establish a decrease of 100%.
 
-The signal table reports a different quantity from the bin table. At $z=0.5$, the percentage excess from the two kernel values is $100(K_{\mathrm{OGSI}}/K_{\Lambda\mathrm{CDM}}-1)\approx2.02$ (check D2). Across the first bin, $0.1\le z<0.5$, the corresponding percentage is 2.37%. To recover the total from all five bins, weight each bin percentage $e_i$ by its integrated baseline $L_i$. The percentage for the five bins is $\sum_i L_i e_i/\sum_i L_i\approx1.67$. Giving the five percentages equal weight gives 1.32%.
+Point, bin and total give different percentages. At $z=0.5$ the point excess is between 2.02% and 2.03% (D2). Across $0.1\le z<0.5$ it exceeds 2.37%. If bin $i$ has integrated baseline $L_i$ and excess $e_i$, the total is $\sum_i L_i e_i/\sum_i L_i$. Giving each bin equal weight yields less than 1.33%.
 
-**Scope boundary on `B2–B5` and `B7-twin`.** These checks score each row in isolation against independent floating-point draws. That drops the shared relations coupling the rows (the base `11/15` enters both the mass step `B5` and the `H0` tension `B6`; both `H0` uncertainties belong to that tension; matter density and the baryon ratio share `Omega_m`) and rounds each row before relating it. They are therefore recorded as isolated-row comparisons rather than joint verdicts; the exact arithmetic of `B1`, `B1-fix`, `B6`, and the five measured amplitudes in `B7` stands on its own.
+**Check the last digits.** On one run, the same five bin integrals gave 1.6742022581342608% by sequential addition and 1.6742022581342386% by compensated addition. For an order-independent comparison, read each stored binary value as a fraction before summing. This gives `81682768739703800/48789068550614091` percent for those bins. The calculator gives this fraction as `bin_sum_excess_pct` and prints the signed difference from the numerical total. This checks the addition. The kernels and their sampling remain numerical approximations.
 
-| claim | command | beyond the command |
-| :--- | :--- | :--- |
-| The nineteen rows, as the first version assigned them | the same [B1] | The 19 rows were transcribed from the first version's script and compared with its paper's appendix, which prints the same values. The measured values themselves were **not** checked against their sources. |
-| The W to Z row was scored as exact | the same [B1-fix] | Read in the script: the branch for that row tests for the text `W/Z` in a field that does not contain it, and falls through to returning the measured value. `7/8 = 0.875`; `(0.8814 − 0.875)/0.8814 = 0.73%`. |
-| Every assignment is the menu's best fit | the same [B2] | The menu is the first version's own, as the earlier copy's appendix lists it: its six bases and whole exponents from −80 to 80 (a negative exponent is the inverted base). |
-| Meaningless numbers and the menu; the screening probabilities | the same [B3, B4] | Seeded, so the figures repeat exactly. The meaningless numbers are drawn evenly in logarithm between `1e-10` and `200`, the range the nineteen rows span. A different range changes the figures; the earlier audit reports the same conclusion with nearly the same figures (0.06, 0.26 and 0.75 for 25, 30 and 40); its program was not read here. |
-| The eleventh root of the mass step | the same [B5] | `0.033 ± 0.010` is the published value the first version cites. `0.023^(1/11) = 0.7097`, `0.043^(1/11) = 0.7512`. |
-| The five cross-correlations | the same [B7] | Each amplitude is divided by its quoted error. Squaring and summing the five unrounded ratios gives 0.062 to three decimal places. Squaring the displayed hundredths gives 0.063 instead. This is the diagonal statistic. A joint comparison with a predicted signal needs its five survey responses and the covariance of the bins. The amplitudes and errors are those recorded in the original script. |
+### Can the two powers share one base?
+
+The [nineteen assignments](CHANGES.md#the-measurements-pages-1-3-5-to-10) come from the earlier script and appendix. The W/Z label missed its test in that script. Returning the measurement itself scored zero. The signed difference of $7/8$ from $0.8814$, relative to the latter, is $-3200/4407$ percent. With this correction the mean absolute offset lies between 1.595% and 1.596% (B1).
+
+Each of seventeen assigned powers is nearest in the menu of six ratios raised to nonzero integer powers from −80 through 80. Even that complete agreement leaves a question open. Do the mass step $x$ and Hubble excess $y$ satisfy $x=b^{11}$ and $y=b^8$ for the **same** positive $b$?
+
+For positive inputs the exact test is $x^8=y^{11}$. If it passes, $b=x^3/y^4$ gives both powers back. The proposed base $11/15$ passes on its predictions, with $67.4(1+b^8)=935933083522/12814453125$. Now use the reported central values $x=0.033$, $y=0.0831$. Computing the excess from the two rates instead gives $z=73.0/67.4-1=28/337$. The small difference $y-z=47/3370000$ survives the comparison (B-shared).
+
+$$0.023^8 < z^{11} < y^{11} < x^8 < 0.043^8.$$
+
+Neither excess works with the central $x$. Each requires a different mass step inside the reported $0.033\pm0.010$ interval. Even the interval between 0.0325 and 0.0335 contains the eleventh powers of both 0.7324 and 0.7343. This tests arithmetic compatibility. Interpreting the uncertainties together needs the actual measurement procedure.
+
+The [hold on B2–B5 and B7-twin](CHANGES.md#the-measurements-pages-1-3-5-to-10) stands. B3–B4 sample a log-uniform population from $10^{-10}$ to 200 with seed 142857. They compare exact offsets for the floating-point draws, selecting seventeen at a time. They cannot reproduce unknown selection or shared uncertainties. The original measurement sources remain unchecked.
+
+### Which joint values do the five errors allow?
+
+The five decimal amplitudes divided by their reported errors give a sum of squares strictly between 0.06198215075 and 0.06198215076. Squaring the five displayed hundredths would give exactly 0.063. B7 uses the original decimals as fractions.
+
+Keep the reported amplitudes and errors fixed. Let $z$ contain their ratios and $R$ be any positive definite correlation matrix with unit diagonal. For the **zero** template put $Q=z^\mathsf{T}R^{-1}z$. Using $R=I$ gives B7. Write $p=z_1$ and $n=z_3$ for the largest positive and most negative ratios, numbering from one. Make only their mutual correlation $\rho$ nonzero. Replace $p^2+n^2$ in the sum by
+
+$$\frac{(p+n)^2}{2(1+\rho)}+\frac{(p-n)^2}{2(1-\rho)}.$$
+
+The sum and difference directions have respective eigenvalues $1+\rho$ and $1-\rho$. At $\rho=999/1000$, $53.88683<Q<53.88684$. Nothing in the five separate errors forbids this example.
+
+**The exact range here is $[p^2,\infty)$, or $[p^2+n^2,\infty)$ if all correlations must be nonnegative.** Indeed $Q$ is the maximum of $2z^\mathsf{T}v-v^\mathsf{T}Rv$ by completing the square. Try $v=pe_1$ or $v=pe_1+ne_3$. The cross term in the second choice is nonnegative for $\rho\ge0$ since $pn<0$.
+
+For attainment, in a group with a unique largest absolute ratio $z_j$, put $l_i=z_i/z_j$ and use $ll^\mathsf{T}+\mathrm{diag}(1-l_i^2)$. The diagonal term is positive away from $j$ and $l_j=1$, giving positive definiteness. Column $j$ times $z_j$ equals the group's ratio vector. Use one group for the first bound and independent positive and negative groups for the second. The two-bin expression diverges as $\rho$ tends to one. Continuous interpolation of admissible matrices fills every intermediate value.
+
+These are compatible mathematical choices of covariance. To evaluate a physical contrast we still need the survey response for both templates and the actual joint errors on the same bins.
 
 ## Exact integer routing, decomposition, and chart checks
 
@@ -91,7 +112,13 @@ The signal table reports a different quantity from the bin table. At $z=0.5$, th
 | XOR-conservative syndrome routing (`RX_EDGE_OUT`) | `python3 -I verify_rubicon.py` [C1, C1-twin] | Verified across 43 sample 7-word bodies under canonical routing and 3 control orientation bijections; twin flips 1 bit in channel 0 and breaks conservation. |
 | Split-exact `[8,4,4]` decomposition (projected image, section lift, retained kernel residual) | the same [C2, C2-twin] | Exhaustive over all 256 8-bit words: `q(section_lift) == projected_image`, `section_lift ^ retained_kernel_residual == x`, `retained_kernel_residual` in the extended code; exact distance partition `16 + 128 + 112 = 256`; twin `0x6f` sits at distance 2 from 4 tied codewords (detected horizon, unroutable). |
 | Carrier-bias separation | the same [C3, C3-twin] | Bit 0 (`1`) and bit 6 (`64`) are both Hamming distance 1 from `0` while differing by a factor of 64 as ordered integers. |
-| One code, two charts | the same [C4, C4-twin] | The seven single-bit syndromes of `syn_int` are `1, 2, 4, 7, 3, 5, 6` for bits 0 to 6; they are distinct and non-zero, so relocating each bit to its syndrome position bijects all 128 words onto the positional chart shared by `kernels` (`epoch_stream.h`, low seven bits), `axioms` (`hamming743_decode`), `prismatic-lens` (`0x55, 0x66, 0x78`), and `dossiers`. Without the bit relocation, the two charts agree on 16 of 128 words (112 differ). |
+| One code, two charts | C4 and C4-log | Moving bit $j$ to the position named by its syndrome gives the same check on every word. Keeping the integer fixed gives the different question below. |
+
+### Recovering a label or a word
+
+Let `a = syn_int(w)` and `b = positional_syndrome(w)` for the **same** seven-bit integer. Read bits low to high. The columns of $a$ are $1,2,4,7,3,5,6$. Those of $b$ are $1,2,3,4,5,6,7$. Hence $b_0=a_0\oplus a_2$ on single bits and by linearity on every word. The first three columns of $a$ form a basis. Kernel words 15 and 19 give $b=4$ and $6$, spanning all changes of its upper two bits. Thus the joint map has rank five. Its 32 pairs each admit four words.
+
+While the word is available, log `(a >> 1) ^ (b >> 1)`. Either label recovers the other's high bits by XOR with this message. The low-bit equation supplies its last bit. Four possible opposite labels force at least two bits. To recover the word, also log its two-bit rank in increasing order within this pair. Each label alone admits sixteen words, so four bits in total are necessary. A person receiving only a label cannot recreate the log. C4-log checks both inverses on every word.
 
 ## Quoted, not checked here
 

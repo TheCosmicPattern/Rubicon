@@ -10,53 +10,51 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.12", "3.x"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-      - name: Every statement, each with the case it must fail on
-        run: python3 -I verify_rubicon.py
-      - name: Assertion-refusal gate under -O and PYTHONOPTIMIZE
-        run: |
-          expect_refusal() {
-            status=0
-            output=$("$@" 2>&1) || status=$?
-            printf '%s\n' "$output"
-            test "$status" -eq 1 &&
-              test "$output" = 'REFUSED: verify_rubicon.py must not run with -O or PYTHONOPTIMIZE (assertions and debug guards must remain enabled).'
-          }
-          expect_refusal python3 -O verify_rubicon.py
-          expect_refusal env PYTHONOPTIMIZE=1 python3 verify_rubicon.py
-      - name: The registered prediction still runs as registered
-        run: |
-          python3 -I isw_prediction.py
-          python3 -I - <<'PY'
-          import json, math
-          from pathlib import Path
-          report = json.loads(Path("experiment_results/isw_prediction.json").read_text())
-          bins = report["bins"]
-          assert report["redshift_step"] == 0.005
-          assert [row["samples"] for row in bins] == [80, 100, 101, 101, 201]
-          assert [(row["z_lo"], row["z_hi"]) for row in bins] == [
-              (0.1, 0.5), (0.5, 1.0), (1.0, 1.5), (1.5, 2.0), (2.0, 3.0)]
-          expected = (2.37451822, 1.76743339, 1.26519392, 0.81674180, 0.37747887)
-          for row, value in zip(bins, expected):
-              assert math.isclose(row["enhancement_pct"], value, rel_tol=0, abs_tol=1e-7)
-          assert math.isclose(report["total_enhancement_pct"], 1.67420226, rel_tol=0, abs_tol=1e-7)
-          weighted = sum(row["lcdm"] * row["enhancement_pct"] for row in bins) / sum(row["lcdm"] for row in bins)
-          assert math.isclose(weighted, report["total_enhancement_pct"], abs_tol=1e-12)
-          assert round(sum(expected) / len(expected), 1) == 1.3
-          PY
-      - name: No compiled file is tracked
-        run: |
-          set -e
-          git ls-files --error-unmatch -- .github/workflows/verify.yml > /dev/null
-          bad=$(git ls-files -- '*.pyc*' '*__pycache__*')
-          if [ -n "$bad" ]; then echo "compiled files must not be tracked: $bad"; exit 1; fi
-          echo "clean"
+    uses: TheCosmicPattern/.github/.github/workflows/reusable-python-verify.yml@b20bc70ff31e7f5d1841b0992691d473e01a622a
+    with:
+      linux_only: true
+      python_versions: '["3.12", "3.x"]'
+      test_command: |
+        python3 -IB -W error verify_rubicon.py
+        expect_refusal() {
+          code=0
+          output=$("$@" 2>&1) || code=$?
+          test "$code" -eq 1
+          test "$output" = 'REFUSED: verify_rubicon.py must not run with -O or PYTHONOPTIMIZE (assertions and debug guards must remain enabled).'
+        }
+        expect_refusal python3 -O verify_rubicon.py
+        expect_refusal env PYTHONOPTIMIZE=1 python3 verify_rubicon.py
+
+        python3 -IB -W error isw_prediction.py
+        python3 -IB - <<'PY'
+        import json, math
+        from fractions import Fraction
+        from pathlib import Path
+        report = json.loads(Path("experiment_results/isw_prediction.json").read_text())
+        assert report["redshift_step"] == 0.005
+        bins = report["bins"]
+        control = report["indexed_grid"]
+        # Both totals print as 1.7% at one decimal. Check the actual
+        # sample populations and baseline weights before any formatting.
+        bounds = [(0.1, 0.5), (0.5, 1.0), (1.0, 1.5), (1.5, 2.0), (2.0, 3.0)]
+        for rows, counts, result, expected_sum in (
+            (bins, [80, 100, 101, 101, 201], report["total_enhancement_pct"], report["bin_sum_excess_pct"]),
+            (control["bins"], [80, 100, 100, 100, 200], control["total"]["enhancement_pct"], control["total"]["bin_sum_excess_pct"]),
+        ):
+            assert [(b["z_lo"], b["z_hi"]) for b in rows] == bounds
+            assert [b["samples"] for b in rows] == counts
+            assert all(b["ratio"] == b["ogsi"]/b["lcdm"] for b in rows)
+            factors = [(Fraction(b["lcdm"]), Fraction(b["ogsi"])) for b in rows]
+            assert sum(100*(v/u-1)*u for u,v in factors) == Fraction(expected_sum)*sum(u for u,v in factors)
+            weighted = sum(b["lcdm"] * b["enhancement_pct"] for b in rows) / sum(b["lcdm"] for b in rows)
+            assert math.isclose(weighted, result, rel_tol=0, abs_tol=1e-12)
+        expected = (2.37451822, 1.76743339, 1.26519392, 0.81674180, 0.37747887)
+        for row, value in zip(bins, expected):
+            assert math.isclose(row["enhancement_pct"], value, rel_tol=0, abs_tol=1e-7)
+        assert math.isclose(report["total_enhancement_pct"], 1.67420226, rel_tol=0, abs_tol=1e-7)
+        assert math.isclose(control["total"]["enhancement_pct"], 1.67637285, rel_tol=0, abs_tol=1e-7)
+        assert 1.32 < sum(b["enhancement_pct"] for b in bins)/len(bins) < 1.33
+        PY
+        git ls-files --error-unmatch -- .github/workflows/verify.yml > /dev/null
+        bad=$(git ls-files -- '*.pyc*' '*__pycache__*')
+        if [ -n "$bad" ]; then echo "compiled files must not be tracked: $bad"; exit 1; fi

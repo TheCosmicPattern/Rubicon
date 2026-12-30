@@ -2,9 +2,11 @@
 
 The claims, numerical tables and worked comparisons are available as text. The project is open to read, reproduce and critique without registration. The terms are in the [license](LICENSE).
 
-The [check record](CHECKED.md) connects each numbered claim to its evidence. It distinguishes exact arithmetic, calculations using published measurements, and questions still awaiting observations. The [changes to the March paper](CHANGES.md) explain the decisions about its original claims. The [mathematical examples](HORIZON_AND_EVERSION.md) and [ethical guidance](ETHICAL_USE.md) give the context for those different uses.
+Start with [three short words](README.md#the-rubicon). The [explanation](HORIZON_AND_EVERSION.md#which-places-can-disappear-together) works on paper. To read the table aloud, say one bit per position, including leading zeros. For four positions on a plane, 160 pairs pass. Moving one position off the plane admits all 256 pairs.
 
-From a local copy, both commands run offline with the Python standard library.
+Both commands work offline with Python 3.9 or later.
 
-- `python3 -I verify_rubicon.py` prints a line for each check. Use its bracketed identifier to find the corresponding claim in the check record. A broken check or a refusal to run exits with a failure status. The verifier refuses optimized execution because its assertions must be active.
-- `python3 -I isw_prediction.py` prints the registered calculation by redshift interval and writes `experiment_results/isw_prediction.json` beside the script. That directory must be writable. The JSON records the redshift step and, for each bin, its bounds, actual sample count, model values, ratio and percentage change. For example, the interval from 1 to 1.5 uses 101 samples under repeated floating-point addition. An integer-indexed grid uses 100. Both full calculations round to a 1.7% excess. Testing either against observations requires the survey response and covariance. [Formula and sampling comparison](CHECKED.md#what-the-registered-redshift-expression-actually-implies)
+- `python3 -I verify_rubicon.py` requires `README.md` and `isw_prediction.py` beside the verifier. Find the bracketed tag in [the check record](CHECKED.md) or [the corrections](CHANGES.md). A failed check or optimized execution gives a nonzero exit status.
+- `python3 -I isw_prediction.py` prints the registered model and writes `experiment_results/isw_prediction.json` next to the program. That directory must be writable. Compare `bins` and `indexed_grid.bins` at redshift 1 to 1.5. Repeated addition gives 101 samples, the indexed calculation 100. [Why do the totals differ?](CHECKED.md#what-the-registered-redshift-expression-actually-implies)
+
+[When decisions require other evidence](ETHICAL_USE.md)
