@@ -14,9 +14,10 @@ Run: python3 isw_prediction.py
 No dependencies beyond standard Python.
 """
 
-import math
 import json
+import math
 import os
+from fractions import Fraction
 
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "experiment_results")
 
@@ -142,9 +143,52 @@ def isw_kernel_ogsi(z):
     return isw_kernel_lcdm(z) * (1 + relative_enhancement(z))
 
 
-# ===================================================================
-# COMPUTE THE PREDICTION
-# ===================================================================
+def contrast(baseline, model):
+    """Ratio and percentage excess at a positive baseline."""
+    if not (baseline > 0 and math.isfinite(baseline) and math.isfinite(model)):
+        raise ValueError("the model comparison requires a finite positive baseline and finite prediction")
+    ratio = model / baseline
+    return ratio, (ratio - 1) * 100
+
+
+def sample_bin(lo, hi, step, *, indexed=False):
+    """Compare the registered running sum with a grid indexed by exact decimal steps."""
+    if not (0 <= lo < hi and step > 0 and all(map(math.isfinite, (lo, hi, step)))):
+        raise ValueError("expected a finite increasing bin and positive spacing")
+    if indexed:
+        # Decide membership before evaluating the floating-point kernels.
+        start, stop, width = map(lambda value: Fraction(str(value)), (lo, hi, step))
+        for i in range(math.ceil((stop-start)/width)):
+            yield float(start+i*width)
+    else:
+        z = lo
+        while z < hi:
+            yield z
+            if z+step == z:
+                raise ValueError("step does not advance the sampled redshift")
+            z += step
+
+
+def integrate(bins, step, *, indexed=False):
+    rows = []
+    for lo, hi, label in bins:
+        baseline = model = 0
+        for samples, z in enumerate(sample_bin(lo, hi, step, indexed=indexed), 1):
+            baseline += isw_kernel_lcdm(z) * step
+            model += isw_kernel_ogsi(z) * step
+        ratio, excess = contrast(baseline, model)
+        rows.append(dict(z_lo=lo, z_hi=hi, label=label, samples=samples, lcdm=baseline,
+                         ogsi=model, ratio=ratio, enhancement_pct=excess))
+    total = {name: sum(row[name] for row in rows) for name in ("lcdm", "ogsi", "samples")}
+    total["ratio"], total["enhancement_pct"] = contrast(total["lcdm"], total["ogsi"])
+    # Identical bin integrals can sum differently on two interpreters.
+    # Keep the registered computation and recover what those bins fix
+    # exactly. Converting after the addition loses this distinction.
+    baseline = sum(Fraction(row["lcdm"]) for row in rows)
+    model = sum(Fraction(row["ogsi"]) for row in rows)
+    total["bin_sum_excess_pct"] = str(100 * (model - baseline) / baseline)
+    return rows, total
+
 
 def compute_isw_prediction():
     print("=" * 70)
@@ -154,24 +198,21 @@ def compute_isw_prediction():
 
     # --- σ(z) profile ---
     print("\n--- Cosmic Star Formation & Entropy Production ---\n")
-    print(f"{'z':>6} {'SFRD':>10} {'σ(z)/σ(0)':>10} {'A(σ)':>10}")
-    print("-" * 40)
+    print("z, SFRD, σ(z)/σ(0), A(σ)")
 
     z_values = [0, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 3.0, 5.0]
     for z in z_values:
-        print(f"{z:>6.1f} {sfrd(z):>10.4f} {sigma_normalized(z):>10.4f} {A_ogsi(z):>10.6f}")
+        print(z, sfrd(z), sigma_normalized(z), A_ogsi(z))
 
     # --- ISW signal by redshift ---
     print("\n--- ISW Signal: OGSI vs ΛCDM ---\n")
-    print(f"{'z':>6} {'ISW_ΛCDM':>10} {'ISW_OGSI':>10} {'Ratio':>10} {'Δ(%)':>8}")
-    print("-" * 48)
+    print("z, ISW_ΛCDM, ISW_OGSI, ratio, percent excess")
 
     for z in [0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 2.5, 3.0]:
         il = isw_kernel_lcdm(z)
         io = isw_kernel_ogsi(z)
-        ratio = io / il if il > 0 else 0
-        delta = (ratio - 1) * 100
-        print(f"{z:>6.1f} {il:>10.6f} {io:>10.6f} {ratio:>10.6f} {delta:>7.2f}%")
+        ratio, delta = contrast(il, io)
+        print(z, il, io, ratio, delta)
 
     # --- Integrated ISW by redshift bin ---
     print("\n--- Integrated ISW by Redshift Bin ---\n")
@@ -185,38 +226,20 @@ def compute_isw_prediction():
     ]
 
     dz = 0.005
-    bin_results = []
-
-    print(f"{'Bin':>20} {'Samples':>7} {'ΛCDM':>10} {'OGSI':>10} {'OGSI/ΛCDM':>10} {'Δ(%)':>8}")
-    print("-" * 62)
-
-    for z_lo, z_hi, label in bins:
-        int_lcdm = 0
-        int_ogsi = 0
-        samples = 0
-        z = z_lo
-        while z < z_hi:
-            int_lcdm += isw_kernel_lcdm(z) * dz
-            int_ogsi += isw_kernel_ogsi(z) * dz
-            samples += 1
-            z += dz
-        ratio = int_ogsi / int_lcdm if int_lcdm > 0 else 0
-        delta = (ratio - 1) * 100
-        bin_results.append({
-            'z_lo': z_lo, 'z_hi': z_hi, 'label': label,
-            'samples': samples,
-            'lcdm': int_lcdm, 'ogsi': int_ogsi,
-            'ratio': ratio, 'enhancement_pct': delta,
-        })
-        print(f"  z={z_lo:.1f}-{z_hi:.1f} {label:>12} {samples:>7} {int_lcdm:>10.6f} {int_ogsi:>10.6f} {ratio:>10.6f} {delta:>7.2f}%")
-
-    # Total
-    total_lcdm = sum(b['lcdm'] for b in bin_results)
-    total_ogsi = sum(b['ogsi'] for b in bin_results)
-    total_ratio = total_ogsi / total_lcdm if total_lcdm > 0 else 0
-    total_delta = (total_ratio - 1) * 100
-    total_samples = sum(b['samples'] for b in bin_results)
-    print(f"  {'TOTAL':>20} {total_samples:>7} {total_lcdm:>10.6f} {total_ogsi:>10.6f} {total_ratio:>10.6f} {total_delta:>7.2f}%")
+    bin_results, total = integrate(bins, dz)
+    indexed, control = integrate(bins, dz, indexed=True)
+    total_delta = total["enhancement_pct"]
+    print("Bin, sample count, baseline, model, ratio, percent excess")
+    for row in [*bin_results, dict(total, label="Total")]:
+        span = f'z={row["z_lo"]} to {row["z_hi"]}' if "z_lo" in row else ""
+        print(span, row["label"], row["samples"], row["lcdm"], row["ogsi"],
+              row["ratio"], row["enhancement_pct"])
+    print("Indexed decimal grid:", [row["samples"] for row in indexed],
+          "total percent excess", control["enhancement_pct"])
+    for label, result in (("Registered", total), ("Indexed", control)):
+        exact = Fraction(result["bin_sum_excess_pct"])
+        print(label, "percent excess from the stored bins", exact,
+              "computed total minus this value", Fraction(result["enhancement_pct"]) - exact)
 
     # --- THE PREDICTION ---
     print("\n" + "=" * 70)
@@ -225,12 +248,12 @@ def compute_isw_prediction():
 
     print(f"""
 Across the five bins above, the integrated model kernel exceeds the ΛCDM
-baseline by {total_delta:.1f}%. Each bin contributes in proportion to its
+baseline by {total_delta}%. Each bin contributes in proportion to its
 integrated baseline. Giving the five bin percentages equal weight would
-instead yield {sum(b['enhancement_pct'] for b in bin_results)/len(bin_results):.1f}%.
+instead yield {sum(b['enhancement_pct'] for b in bin_results)/len(bin_results)}%.
 
 The fractional excess decreases throughout the five registered bins.
-Continued mathematically, it has a unique minimum near z=21.247 before
+Continued mathematically, it has one minimum between z=21.246 and 21.247 before
 increasing. That continuation is not a validated physical prediction.
 
 To test the registered template, apply the actual survey response to
@@ -242,7 +265,7 @@ template would not establish its unique physical cause.
     # --- Connection to the refractivity model ---
     print("--- Connection to the Rubicon Structure ---\n")
     print(f"  Adopted λ = {LAMBDA_OGSI}; mass-step magnitude |Γ| = 0.033 ± 0.010 mag.")
-    print(f"  (11/15)^11 = {(11/15)**11:.6f}; numerical proximity is not a derivation.")
+    print(f"  (11/15)^11 = {Fraction(11, 15)**11}. Compare the shared base in CHECKED.md.")
     print("  Excess = λ × σ(z)/σ(0) × (15/11)^z.")
 
     # Save results
@@ -251,9 +274,11 @@ template would not establish its unique physical cause.
         'omega_m': OMEGA_M,
         'omega_l': OMEGA_L,
         'total_enhancement_pct': total_delta,
+        'bin_sum_excess_pct': total['bin_sum_excess_pct'],
         'redshift_step': dz,
         'bins': bin_results,
-        'prediction': f"ISW model excess of {total_delta:.1f}% over the baseline in the registered bins",
+        'indexed_grid': {'bins': indexed, 'total': control},
+        'prediction': f"ISW model excess of {total_delta}% over the baseline in the registered bins",
         'test_method': "ISW-galaxy cross-correlation tomography (Planck × DESI/SDSS)",
         'falsification': "Joint comparison of both templates with survey response and covariance; a fixed percent alone does not establish rejection.",
     }

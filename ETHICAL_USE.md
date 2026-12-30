@@ -4,25 +4,25 @@ Mathematics can clarify how error-correcting codes, projections, and horizons be
 
 ---
 
-## 1. Four-Level Epistemic Separation
+<a id="1-four-level-epistemic-separation"></a>
+## 1. What would justify this decision?
 
-Every statement in or about this repository belongs to one of four strictly separated levels. Crossing from a lower level to a higher one without independent domain evidence is a category error.
+A result can depend on the mathematics, the instrument and a judgment about its use at once. Ask what evidence supports each inference.
 
-| Level | Domain | Verification standard | Boundary |
-| :--- | :--- | :--- | :--- |
-| **Level 1** | **Automorphism-invariant mathematical structure** | Exact integer/rational assertions and failing twins in [`verify_rubicon.py`](verify_rubicon.py) | Holds over `F_2^7` and `F_2^8` regardless of labels or physical/social stories |
-| **Level 2** | **Representation and apparatus model** | Declared cross-carrier maps, inverses, and calibration audits (`[C3]`, [`HORIZON_AND_EVERSION.md`](HORIZON_AND_EVERSION.md)) | Carrier choice is a modeling decision, never a proof of the underlying world |
-| **Level 3** | **Open empirical hypotheses** | Pre-registered predictions, blinded audits, and external data ([`isw_prediction.py`](isw_prediction.py), [`CHANGES.md`](CHANGES.md)) | Stands or falls strictly on independent measurements; arithmetic agreement is not confirmation |
-| **Level 4** | **Human values, ethics, and governance** | Human moral agency, democratic/community accountability, and law | **Strictly outside the code.** No theorem here derives an "ought" from an "is" |
+| Question | Evidence | Limit |
+|---|---|---|
+| Which words pass? | [Apply the checks](verify_rubicon.py) to every candidate. | The answer depends on which positions are observed. A count can survive a change of labels. |
+| What did the instrument report? | [Trace the coordinates and calibration](HORIZON_AND_EVERSION.md). | The same reading can accompany different target values. |
+| Does a model describe the observations? | Compare the [registered calculation](isw_prediction.py) with independent measurements and their joint uncertainties. | Choosing the model after seeing the signs cannot test it on those signs. [Prior claims](CHANGES.md) |
+| Who should act? | Human judgment, community oversight, applicable law and a right of appeal. | A code supplies no authority over people. |
 
 ---
 
 ## 2. Core Structural Governance Insight (`d <= 1` vs. `d >= 2`)
 
-The single most important operational lesson from the `[7,4,3]` / `[8,4,4]` boundary is the sharp limit of internal self-correction:
+One error **from a known valid source** is a much stronger premise than being within one flip of *some* valid word.
 
-- **Within distance `d <= 1`:** Internal syndrome decoding recovers `112` of `112` single-bit flips (`[A4]`). Local self-checks are effective against isolated, single-factor faults.
-- **Beyond the stated single-error budget:** Correction by these rules is no longer guaranteed. Exactly two changes have the following behavior; larger changes can produce different readings, including undetected valid codewords. In `[7,4,3]`, `336` of `336` double-bit flips silently alias to a *different* codeword (`[A4-twin]`). In `[8,4,4]`, `112` states sit at distance `2` as detected-but-unroutable ties (`[C2-twin]`, e.g., `0x6F` tied across `4` codewords) where internal routing must halt rather than guess.
+The seven-place decoder succeeds in all 112 single-flip trials. In all 336 two-flip trials it finds another word one flip away. The received distance cannot certify the error budget. With the extra parity bit, all 112 received words at distance two have four nearest sources. Stop and seek independent evidence. [Check `0x6F`](CHECKED.md#exact-integer-routing-decomposition-and-chart-checks). Larger changes can even give another valid word.
 
 ### What does unanimity tell a reviewer?
 
@@ -33,11 +33,13 @@ Suppose an odd number of reviewers vote on the same yes-or-no claim. A shared er
 | Every vote is wrong. Without that error, votes are independent. | $p+(1-p)T$ | $p+(1-p)r^N$ | $(1-p)(1-r)^N$ |
 | Everyone starts with the same wrong verdict. Each reviewer can independently reverse that verdict. | $p+(1-2p)T$ | $p(1-r)^N+(1-p)r^N$ | $(1-p)(1-r)^N+pr^N$ |
 
-Here $N$ is the number of reviewers. Condition on unanimity by dividing the “unanimous and wrong” column by the sum of the last two columns. At $p=0.1$ and $r=0.2$, a single verdict has error probability 28% in the first model and 26% in the second. With five unanimous votes those probabilities are 25.38% and 10.08%. As $N$ grows, for $0<p<1$ and $0<r<1/2$, both majority error rates approach $p$. Among unanimous verdicts, the first error rate approaches one because the shared failure always produces unanimity. The second approaches $p$ because unanimous reversals become rare relative to unanimous retentions. Evidence about how reviewers reached their verdicts matters even when every vote agrees.
+Here $N$ is the number of reviewers. Divide the middle probability by the sum of the last two to condition on unanimity. With $p=1/10$ and $r=1/5$ one vote is wrong with probability $7/25$ or $13/50$, respectively. For five unanimous votes the corresponding probabilities are $1567/6175$ and $1033/10250$. As $N$ grows, for $0<p<1$ and $0<r<1/2$, both majority error rates approach $p$. Among unanimous decisions the first error rate approaches one because a shared failure always gives unanimity. The second approaches $p$ because unanimous reversals become rare relative to unanimous retentions.
 
 A separate check has its own denominator. A check accepting 2% of the wrong submissions in the first one-vote example admits $0.28\times0.02=0.0056$ wrong results per submission. To keep that quantity below 0.1 the conditional acceptance rate for wrong submissions must be below $0.1/0.28=5/14$. Estimating the fraction wrong *among accepted results* also requires the number of correct admissions. When reviewing a proof, try a case the specification accepts even though the intended claim fails.
 
-**Governance commitment:** Self-correcting mathematics must **never** be used to justify unsupervised autonomous AI, opaque automated decision systems, or self-policing institutions. Any system operating where compound faults, missing context, or structural blind spots (`d >= 2`) can occur must pair internal verification with **independent external human oversight**, explicit halt-on-tie behavior, and appealable human review.
+**Try the distinction in this repository.** [The vote experiment](verify_rubicon.py) counts reversals under both rules. Then replace one word in [the table](README.md#words) with a second copy of its neighbor. Checking a second list in the program would still pass. Comparing what people receive against the parity equations detects the loss. Both could still inherit the wrong equations. A challenge needs access to an independent reason.
+
+**Governance commitment.** Self-correction provides no warrant for unsupervised autonomous AI, opaque automated decisions or self-policing institutions. Where compound faults, missing context or blind spots can occur, require independent external human oversight, a halt on unresolved ties and appealable human review.
 
 ---
 
@@ -47,9 +49,9 @@ Users, adaptors, and reviewers are asked to refuse the following five misapplica
 
 1. **Equity versus Automorphism Transitivity:** The fact that `GL(3,2)` acts transitively on all `7` coordinates (`[A10]`, no bit position privileged) is a property of a finite vector space. It **never** argues against social equity, disability accommodations, civil-rights protections, or historical restitution.
 2. **Neurodiversity and Human Suffering versus "Displacement":** Code syndromes measure bit flips relative to a chosen parity matrix. Non-consensus conscious states, neurodivergence, disability, trauma, or human suffering are **never** "errors," "syndromes," or "displacements" to be normalized, corrected, or erased.
-3. **Irreducible Ethical Trade-offs versus Fano Closure:** On the Fano plane, any two points uniquely determine a third (`[A12]`), and any two codewords sum to a third (`[A2]`). Human ethical tensions—such as justice versus mercy, individual rights versus collective welfare, or privacy versus transparency—are frequently irreducible and do **not** collapse into a mandatory XOR synthesis.
+3. **Ethical trade-offs.** Two distinct Fano points determine a third (A12). The XOR of two codewords is a codeword (A2). Neither operation can decide how people should reconcile privacy with transparency, justice with mercy or individual rights with collective welfare.
 4. **Cultural and Linguistic Pluralism versus Structural Classifications:** Informal analogies mapping seven coordinates to languages, cognitive networks, or social categories remain open and untested ([`CHANGES.md`](CHANGES.md)). Cultural, linguistic, and epistemic diversity are enduring strengths and independent ways of knowing, never deficits or noisy encodings of a single canonical grid.
-5. **Human Agency and Contingency versus Parameter Uniqueness:** The uniqueness of `[7,4,3]` given `(n = 7, k = 4, d = 3)` is a combinatorial fact about binary vectors. It **never** implies biological, social, economic, or historical determinism or fatalism.
+5. **Human agency.** The binary linear `[7,4,3]` code is unique up to permuting positions. Its three-row check matrix requires seven distinct nonzero columns. This mathematical uniqueness implies no biological, social, economic or historical determinism.
 
 ---
 

@@ -1,30 +1,18 @@
 # Horizon, Crossing, and Bowled Eversion
 
-This document separates three distinct kinds of material:
-
-- **Tier 1 — Exact arithmetic and finite-code geometry**, verified directly in [`verify_rubicon.py`](verify_rubicon.py) using standard-library integer and rational arithmetic.
-- **Tier 2 — Measured multi-station and tracking reductions**, cited from published space-mission reductions and documented corpus tables without claiming they are derived from finite codes.
-- **Tier 3 — Conceptual synthesis**, explicitly marked as non-deductive interpretive framing rather than a mathematical theorem or physical law.
-
-Nothing in Tier 1 proves Tier 2 or Tier 3. The separation is intentional: exact discrete geometry supplies a clear diagnostic vocabulary for horizons, aliasing, and retained remainders without overclaiming physical or institutional deduction.
-
----
+Try [deleting four places](#which-places-can-disappear-together), then [changing the observation window](#ulysses). The first question concerns a finite code. The second depends on which hours the instruments supplied. The [interpretation](#extended-sphere-versus-bowled-evert) has a different status from either calculation.
 
 ## Tier 1 — Exact Arithmetic and Code Geometry
 
-Every finite-code claim below carries its verification tag from [`verify_rubicon.py`](verify_rubicon.py).
+The tags refer to [executable checks](verify_rubicon.py). The arguments give the scope of each result.
 
 ### 1. Offset-sum recovery and unavoidable carry
 
-Distributing an integer total `6` across `4` uniform grid intervals cannot produce four equal integer steps. The unique balanced allocation **multiset** is two 1s and two 2s, summing to 6. The displayed sorted placement (1,1,2,2) is one of six ordered allocations; its particular seam is not determined until an ordering rule is supplied. A retained step-change identifies a seam in that chosen placement; it does not locate a unique seam from the total alone. Retaining the exact step-change rather than smoothing it away recovers the seam location directly.
+Four integer steps totaling six cannot all agree. Requiring a spread of at most one gives two ones and two twos. The six placements include `1122` and `1212`. In the first, the value changes once along the list. In the second it changes three times. The sum cannot pick the location or even the number of changes.
 
 ### 2. Split-epimorphism fiber inversion
 
-Let `q: X -> Y` be a surjective homomorphism of additive abelian groups and `s: Y -> X` a section satisfying `q(s(y)) = y` for every `y` in `Y` (the section need not be additive). For an arbitrary surjection of sets, retain the actual fibre instead: there is no intrinsic subtraction or common kernel. Every state `x` in `X` decomposes losslessly into its **section lift** and its **retained kernel residual**:
-
-```text
-x = section_lift(projected_image(x)) + retained_kernel_residual(x)
-```
+Let $q:X\to Y$ be a surjective homomorphism of additive abelian groups and $s$ any section, so $q(s(y))=y$. The difference $x-s(q(x))$ lies in the kernel. Adding it back to the lift recovers $x$. For sets alone, the fiber over $y$ still describes the possible sources, but subtraction requires further structure.
 
 Over the 8-bit extended Hamming space `F_2^8` (`[C2]`), addition is bitwise XOR (`^`):
 
@@ -35,13 +23,7 @@ retained_kernel_residual = x ^ section_lift     (always lies in ker(q) = [8,4,4]
 x                        = section_lift ^ retained_kernel_residual
 ```
 
-Standing inside the projected image `Y` and lifting back through one fixed section `s` makes `s(q(x))` look like the whole state, hiding the entire fiber `ker(q)` behind an apparent boundary. When a second observer uses a different valid section `s'`, the projected image `y = q(x)` stays invariant while the **section-shift cocycle**
-
-```text
-delta(s, s'; y) = s(y) - s'(y)   (or s(y) ^ s'(y) over F_2^8)
-```
-
-moves strictly inside `ker(q)`. What looks fixed from one lift is revealed as frame-dependent as soon as two sections are compared.
+Changing the section from $s$ to $s'$ at the same reading $y$ changes the residual by $s(y)-s'(y)$. This difference has zero reading. Exercise the [change of section](README.md#what-if-the-code-stays-the-same-and-the-rule-changes) even with the set of valid words fixed.
 
 ### 3. The `[7,4,3]` to `[8,4,4]` crossing horizon
 
@@ -75,19 +57,47 @@ In `[8,4,4]`, the four linear checks (`3` Hamming checks plus `1` overall parity
 - Exactly **`14`** are the weight-4 codewords of `[8,4,4]` (forming an `S(3,4,8)` Steiner quadruple system in which every triple of coordinates determines a unique fourth coordinate).
 - The remaining **`56`** weight-4 subsets carry nonzero four-channel syndromes and lie strictly outside the code.
 
-Thus `70 = 56 + 14` splits the balanced half-weight subsets into `14` zero-syndrome codewords and `56` noncodewords. A different question is whether the bitwise intersection of two codewords is itself an admitted word. For both the seven- and eight-place codes exactly 88 of 256 ordered pairs satisfy this, because their admissible supports permit no three disjoint nonzero codewords and only complementary nonzero disjoint pairs. [Derive the common count](https://github.com/TheCosmicPattern/dossiers/blob/5b7a31c88d6b8da0be04b8001776cb3982549e91/PRESENTATION/PRES_15_RELATION_AND_COINCIDENCE_WITH_AND_DOSSIER.md#how-this-arises-within-the-joint-system). The shared count does not erase the different distances or correction radii. Across all `30 = 5,040 / 168` coordinate relabelings of `[8,4,4]`, the `30` centered packing incidence vectors split into two regular `14`-simplices inside the $C_4 = 14$-dimensional triple-invisible kernel (`70` 4-sets minus `56` triple constraints), with `105` six-block overlaps indexing all `105` perfect matchings of eight positions; see the [Atlas chart-and-cleave compass](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#navigating-across-charts-chains-and-primordial-cleaves) for how chart-stable invariants and chart-indexed coordinates navigate across all `30` charts.
+### Which places can disappear together?
+
+Take any ordered list of $t\ge1$ extended words, allowing repeats. Keep a bit where **all** the inputs have a one. Read just the positions in $K$. Does this result agree on $K$ with some valid word? Each slot still has sixteen choices, even when erasing positions makes several inputs look alike.
+
+[Two inputs](https://github.com/TheCosmicPattern/dossiers/blob/5b7a31c88d6b8da0be04b8001776cb3982549e91/PRESENTATION/PRES_15_RELATION_AND_COINCIDENCE_WITH_AND_DOSSIER.md#how-this-arises-within-the-joint-system) give 88 successful intersections in 256 trials on either seven or eight positions. With three inputs, deleting the parity position changes **1576** successes to **1744** out of 4096. The [three words in the question](https://github.com/TheCosmicPattern/Rubicon/issues/1) isolate exactly that position.
+
+Label the positions by the columns of the three checks, appending 000. The extended words are the sixteen affine functions on these binary triples. Constants and coordinates pass the parity checks because each coordinate is one four times and each pair overlaps twice. Their independent combinations exhaust the code. Thus a common support is empty or an affine subspace. Empty, four-point and eight-point supports already work. Only singletons and pairs can fail.
+
+For a **specified** affine subspace of codimension $r$, exactly
+$$H_r(t)=\prod_{j=0}^{r-1}(2^t-2^j)$$
+ordered lists have that common support. The $t$ linear parts must span its $r$-dimensional annihilator. In a basis of that space their coefficient matrix has $r$ independent columns of length $t$. Each constant term is then fixed by requiring value one at a point of the subspace.
+
+How many singletons $u$ and pairs $v$ fail? On the retained places the only tests needed are **even parity on every retained plane**. Indeed a linear obstruction to extending the specified bits is a dual word supported entirely there. This follows by taking the orthogonal complement of the restricted code. The full code is self-dual. Its nonempty supports are planes and the whole space, itself a disjoint union of two planes.
+
+| Retained positions | $u$ | $v$ |
+|---|---:|---:|
+| At most three, or four outside a common plane | 0 | 0 |
+| A plane, or any five | 4 | 16 |
+| Six | 6 | 24 |
+| Seven | 7 | 28 |
+| Eight | 8 | 28 |
+
+Five points contain one plane, the complement of the plane through the three omissions. One plane rejects the four singletons on it and all $4\cdot4$ pairs straddling it. For six, the difference of the two omissions partitions the remaining six into three pairs. A contained plane consists of any two such pairs. The only passing two-point supports are the three pairs themselves and the two omissions together. With seven or eight places, a pair leaves weight one or two, below the minimum nonzero weight. A singleton survives as a valid restriction only when erased.
+
+So the answer is **$16^t-uH_3(t)-vH_2(t)$**. The change on deleting one place is exactly $H_3(t)$, zero for pairs and $7\cdot6\cdot4$ for triples. Keep four places and test two inputs. On a plane 160 pairs work. Move one place off the plane and all 256 work. [C2-intersection](verify_rubicon.py) compares every retained set with direct bit intersections for one through four inputs.
+
+**Recover a coordinate choice.** The four-position tests that reject at least one pair give precisely the fourteen planes, hence the code. All thirty relabelings yield the same counts. Keep just the **six** shared planes of two such codes and pair positions that belong to exactly the same planes. This recovers a perfect matching and identifies the two codes up to exchange. [Derive the two regular 14-simplices and all 105 matchings](https://github.com/TheCosmicPattern/prismatic-lens/blob/main/CHECKED.md#what-can-two-relabelings-tell-us-together) · [Compare changes of coordinates in the atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#navigating-across-charts-chains-and-primordial-cleaves)
 
 ---
 
 ## Tier 2 — Measured Multi-Station and Tracking Data
 
-The measurements summarized below are empirical space-mission and radio-tracking reductions, **not** mathematical deductions from `[7,4,3]` or `[8,4,4]`.
-
-> **Empirical data scope:** The two reduced heliosphere summary tables (Parker Solar Probe / outer-heliosphere radial ladder and the Ulysses five-zone latitude scan) are external space-mission reductions and are **not** bundled as raw datasets in this repository. They are recorded here as empirical context illustrating how single-station extrapolation diverges from multi-station co-change measurements.
+These comparisons depend on the station, epoch and measurement procedure. The flight data are separate from the download.
 
 ### 1. Earth-to-Voyager 1 Doppler range-rate split
 
-In deep-space radio Doppler tracking of Voyager 1, an observed range-rate of `33.1 km/s` splits into `16.2 km/s` from Earth's orbital line-of-sight velocity and `16.88 km/s` from the spacecraft's motion. Doppler frequency shift reads the velocity projection accurately while leaving the integer carrier-wavelength range level unread in the frequency channel alone—a direct physical example of a projective reading that leaves a well-defined fiber coordinate outside a single measurement channel.
+The Voyager 1 example quotes a recession rate of 33.1 km/s, with contributions of 16.2 from Earth and 16.88 from the spacecraft along the line of sight. The printed parts add to **33.08**. The difference is 0.02 km/s. The displays are compatible if the total was given to the nearest tenth. The figures alone cannot locate that difference in either contribution. Verifying this split requires the epoch, the station and the velocity projections used together.
+
+In the model $R'(t)=v(t)$, adding a constant to range $R$ preserves the entire rate record. Fix the range at one time and integration gives it throughout the interval. A phase known only modulo one cycle can still leave an integer number of wavelengths open. [NASA distinguishes Doppler and ranging](https://science.nasa.gov/learn/basics-of-space-flight/chapter13-1/). The [light-day calculation](https://github.com/TheCosmicPattern/dossiers/blob/main/demonstrators/relativistic_ephemeris_and_lensing_tomography.py) asks a different question. Which Earth position enters the distance when reception occurs a day after transmission?
+
+<a id="ulysses"></a>
 
 ### 2. Heliosphere multi-station ladder (`0.41 -> 104.43 AU`) and Ulysses latitude scan
 
