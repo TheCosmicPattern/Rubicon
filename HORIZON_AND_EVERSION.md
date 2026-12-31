@@ -61,7 +61,7 @@ In `[8,4,4]`, the four linear checks (`3` Hamming checks plus `1` overall parity
 
 Take any ordered list of $t\ge1$ extended words, allowing repeats. Keep a bit where **all** the inputs have a one. Read just the positions in $K$. Does this result agree on $K$ with some valid word? Each slot still has sixteen choices, even when erasing positions makes several inputs look alike.
 
-[Two inputs](https://github.com/TheCosmicPattern/dossiers/blob/5b7a31c88d6b8da0be04b8001776cb3982549e91/PRESENTATION/PRES_15_RELATION_AND_COINCIDENCE_WITH_AND_DOSSIER.md#how-this-arises-within-the-joint-system) give 88 successful intersections in 256 trials on either seven or eight positions. With three inputs, deleting the parity position changes **1576** successes to **1744** out of 4096. The [three words in the question](https://github.com/TheCosmicPattern/Rubicon/issues/1) isolate exactly that position.
+[Two inputs](https://github.com/TheCosmicPattern/dossiers/blob/ac4761d85eef5a678d6e3454a8094034c4b2ef2a/PRESENTATION/PRES_15_RELATION_AND_COINCIDENCE_WITH_AND_DOSSIER.md#how-this-arises-within-the-joint-system) give 88 successful intersections in 256 trials on either seven or eight positions. With three inputs, deleting the parity position changes **1576** successes to **1744** out of 4096. The [three words in the question](https://github.com/TheCosmicPattern/Rubicon/issues/1) isolate exactly that position.
 
 Label the positions by the columns of the three checks, appending 000. The extended words are the sixteen affine functions on these binary triples. Constants and coordinates pass the parity checks because each coordinate is one four times and each pair overlaps twice. Their independent combinations exhaust the code. Thus a common support is empty or an affine subspace. Empty, four-point and eight-point supports already work. Only singletons and pairs can fail.
 
@@ -101,7 +101,7 @@ In the model $R'(t)=v(t)$, adding a constant to range $R$ preserves the entire r
 
 ### 2. Heliosphere multi-station ladder (`0.41 -> 104.43 AU`) and Ulysses latitude scan
 
-The historical reduction compares the median predicted and observed winding, expressed as the tangent of the spiral angle. Its [saved results](https://github.com/TheCosmicPattern/dossiers/blob/c0a32d8/shipping_pack/norms_whole_exchange_closure_results.json#L474-L485) retain both values for Earth and Neptune. At Earth the prediction is 1.03024 and the observation is 1.08333, so the model gives about 95% of the observed value. At Neptune the corresponding ratio is about 25. For the last two rows the record gives the ratios directly. An independent reduction requires the underlying observations and predictions at each station.
+The historical reduction compares the median predicted and observed winding, expressed as the tangent of the spiral angle. Its [saved results](https://github.com/TheCosmicPattern/dossiers/blob/43828c0/shipping_pack/norms_whole_exchange_closure_results.json#L474-L485) retain both values for Earth and Neptune. At Earth the prediction is 1.03024 and the observation is 1.08333, so the model gives about 95% of the observed value. At Neptune the corresponding ratio is about 25. For the last two rows the record gives the ratios directly. An independent reduction requires the underlying observations and predictions at each station.
 
 | Regime / station benchmark | Heliocentric distance | 1D radial projection (`pred / obs`) |
 | :--- | :--- | :--- |
@@ -111,7 +111,7 @@ The historical reduction compares the median predicted and observed winding, exp
 | Pre-termination-shock outer heliosphere | `80.51 AU` | `29.84` |
 | Heliosheath (Voyager 2) | `104.43 AU` | `56.33` |
 
-The [historical five-zone result](https://github.com/TheCosmicPattern/dossiers/blob/7c9b750e94ebc1bf1ec7217ff88ca7b54a91ffef/shipping_pack/norms_whole_exchange_closure_results.json#L462-L470) reports 9,840 hours and a north-minus-south speed of 17.0 km/s. **Can changing just the observation window recover both?**
+The [historical five-zone result](https://github.com/TheCosmicPattern/dossiers/blob/4c3432c60f3f132918b06261fa3b8819b476a120/shipping_pack/norms_whole_exchange_closure_results.json#L462-L470) reports 9,840 hours and a north-minus-south speed of 17.0 km/s. **Can changing just the observation window recover both?**
 
 Use the [1994](https://spdf.gsfc.nasa.gov/pub/data/ulysses/plasma/swoops/ion/hour/hourav_1994.asc) and [1995](https://spdf.gsfc.nasa.gov/pub/data/ulysses/plasma/swoops/ion/hour/hourav_1995.asc) Ulysses SWOOPS hourly records (McComas and colleagues, NASA SPDF). Retain positive proton and nonnegative alpha densities. The exclusion of hours 11–17 inclusive on day 52 of 1994 removes seven of the 17,332 records across both years. It removes **none** in either of the following windows. Each runs from the first latitude at or below the negative limit through the last at or above the positive limit. Times are year, day of year and hour.
 
@@ -124,7 +124,7 @@ Compute the magnitude of the three velocity components at each hour. Take median
 
 **Hold the count fixed.** A limit of 74.18° gives exactly 9,840 records. The speed ratio lies between 1.83364 and 1.83365, within 0.001 of 1.8343. Yet the polar difference lies strictly between 17.0408 and 17.0409 km/s. This example tests the count. It does not identify the historical selection.
 
-Try **all** $17325-9840+1=7486$ consecutive blocks of that many retained records. Of these, 2,361 lack a polar sample, 1,979 give a difference below 17 and 3,146 above. **None gives exactly 17.** This rules out a change of window alone under the stated calculation. A printed 17.0 could stand for a range of values. [The original check](https://github.com/TheCosmicPattern/dossiers/blob/7c9b750e94ebc1bf1ec7217ff88ca7b54a91ffef/shipping_pack/norms_whole_exchange_closure.py#L1946-L1957) requires that exact number in the reduced table. Its input selection and reporting convention remain separate questions.
+Try **all** $17325-9840+1=7486$ consecutive blocks of that many retained records. Of these, 2,361 lack a polar sample, 1,979 give a difference below 17 and 3,146 above. **None gives exactly 17.** This rules out a change of window alone under the stated calculation. A printed 17.0 could stand for a range of values. [The original check](https://github.com/TheCosmicPattern/dossiers/blob/4c3432c60f3f132918b06261fa3b8819b476a120/shipping_pack/norms_whole_exchange_closure.py#L1946-L1957) requires that exact number in the reduced table. Its input selection and reporting convention remain separate questions.
 
 Run `python3 -I verify_rubicon.py --ulysses DIR` with both hourly files in `DIR`. The [check](verify_rubicon.py) orders the squared speeds in tenths of a kilometre per second. Take the two middle squared values from each pole, repeating the middle one for an odd count. Compare the sum of the northern square roots minus the southern ones with 340. This keeps both middle speeds even when the median itself is irrational.
 
